@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 510 150">
+<defs>
+<g id="tree"><path fill="#507779" d="M-3 0v-18h6V0z"/><path fill="#8bb849" d="M0-55l-16 41L0-8l16-6z"/><path fill="#569a68" d="M0-55v47l16-6z"/></g>
+<g id="block"><path fill="#ff9711" d="M0 0l32 11v38L0 38z"/><path fill="#cf6516" d="M32 11L60 0v38L32 49z"/><path fill="#ffc556" d="M0 0l28-11L60 0 32 11z"/><path stroke="#ffda85" stroke-width="2" fill="none" d="M0 1l32 11L60 1"/></g>
+<g id="cloud" fill="white"><path d="M0 0a13 13 0 0116-12 21 21 0 0141 1A12 12 0 0170 0z"/></g>
+</defs>
+<use href="#cloud" x="85" y="58"/><use href="#cloud" x="379" y="37"/>
+<path fill="#b9dded" d="M0 150l150-58 36 8 62-44 66 44 87-43 109 60v33z"/>
+<path fill="#95c7d9" d="M66 150l135-47 60 17 74-43 96 24 79-19v68"/>
+<path fill="#96c969" d="M65 150l143-35 45 4 131-31 126 36v26"/>
+<use href="#tree" x="190" y="133"/><use href="#tree" x="396" y="115"/><use href="#tree" x="438" y="129"/>
+<path fill="#669f69" d="M125 150l186-46 93 23 37-6 69 18v11"/>
+<path fill="#b3d21a" d="M196 139l103-33 118 33-47 11H225z"/>
+<use href="#block" x="272" y="89"/><use href="#block" x="272" y="50"/>
+<path stroke="#24374d" stroke-width="4" d="M300 51V6"/><path fill="#e858a8" d="M302 7l45 7-14 7 11 10-42-6z"/>
+<g font-family="sans-serif" font-weight="900" font-size="29" fill="white" transform="translate(277 82) skewY(18)"><text>B</text><text y="39">A</text></g>
+<use href="#tree" x="239" y="143"/><use href="#tree" x="363" y="145"/>
+</svg>

@@ -25,7 +25,7 @@ Game assets are excluded from Git.
 - Required letters count repetitions. Repeat yes requires any repeated letter.
   Vowels are AEIOU. Use minimum scrabble for a point threshold. Filters combine
   across fields. Click a result for raw stats, effects and definition.
-- Search again after changing filters. Pages contain 50 matches.
+- Searches update automatically. Expand Filters above the table to narrow results. Pages contain 50 matches.
 
 ## Interpretation
 
