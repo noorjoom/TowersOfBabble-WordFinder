@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Towers of Babble – Word Finder</title>
+    <link rel="stylesheet" href="/src/ui/shell.css" />
+  </head>
+  <body>
+    <h1>Towers of Babble – Word Finder</h1>
+    <p id="status" role="status">Loading dictionary…</p>
+
+    <section aria-labelledby="find-heading">
+      <h2 id="find-heading">Find words</h2>
+      <div class="row">
+        <label>Rack letters <input id="rack" autocomplete="off" placeholder="e.g. aabtre" /></label>
+        <label>Pattern <input id="pattern" autocomplete="off" placeholder="e.g. *ing" /></label>
+        <small id="pattern-help"></small>
+      </div>
+      <div class="row">
+        <fieldset id="kinds"><legend>Kind</legend></fieldset>
+        <fieldset id="resources"><legend>Harvester resource</legend></fieldset>
+        <fieldset>
+          <legend>Length</legend>
+          <label>min <input id="min-length" type="number" min="3" max="15" step="1" value="3" /></label>
+          <label>max <input id="max-length" type="number" min="3" max="15" step="1" /></label>
+        </fieldset>
+        <label>Special / stat (any of)
+          <select id="stats" multiple size="6"></select>
+        </label>
+      </div>
+      <p id="error" class="error" role="alert"></p>
+      <p id="count"></p>
+      <table>
+        <thead><tr><th>Word</th><th>Kind</th><th>Len</th><th>Budget</th><th>Scrabble</th><th>Stats</th></tr></thead>
+        <tbody id="results"></tbody>
+      </table>
+    </section>
+
+    <section aria-labelledby="lookup-heading">
+      <h2 id="lookup-heading">Look up a word</h2>
+      <label>Word <input id="lookup" autocomplete="off" /></label>
+      <div id="lookup-result"></div>
+    </section>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
