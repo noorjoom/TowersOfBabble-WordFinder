@@ -1,0 +1,73 @@
+body {
+  font: 16px system-ui;
+  color: #172839;
+  background: #f2f6fa;
+}
+main {
+  max-width: 1050px;
+  margin: auto;
+  padding: 1rem;
+}
+form,
+aside,
+table {
+  background: white;
+  padding: 1rem;
+  margin: 1rem 0;
+  border-radius: 10px;
+}
+label {
+  display: inline-grid;
+  margin: 6px;
+  gap: 4px;
+}
+input,
+select,
+button {
+  font: inherit;
+  padding: 7px;
+  border: 1px solid #bacbd8;
+  border-radius: 5px;
+}
+input {
+  width: 145px;
+}
+button {
+  background: #154f75;
+  color: white;
+  margin: 3px;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.5;
+}
+summary {
+  cursor: pointer;
+  padding: 9px;
+  color: #154f75;
+}
+table {
+  width: 100%;
+  text-align: left;
+}
+td {
+  border-top: 1px solid #dae2eb;
+}
+aside {
+  position: fixed;
+  right: 2%;
+  top: 5%;
+  max-height: 80vh;
+  width: min(420px, 85vw);
+  overflow: auto;
+  box-shadow: 0 6px 40px #1235;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 65vh;
+  overflow: auto;
+}
+[role="alert"] {
+  color: #a22;
+}
