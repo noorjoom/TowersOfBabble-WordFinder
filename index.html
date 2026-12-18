@@ -54,9 +54,9 @@
         <p id="error" class="error" role="alert"></p>
         <p id="count" class="count"></p>
         <div class="table-scroll">
-        <table>
-          <thead><tr><th>Word</th><th>Kind</th><th class="num">Len</th><th class="num">Budget</th><th class="num">Points</th><th>Stats</th></tr></thead>
-          <tbody id="results"></tbody>
+        <table role="table" aria-labelledby="results-heading">
+          <thead role="rowgroup"><tr role="row"><th role="columnheader">Word</th><th role="columnheader">Kind</th><th role="columnheader" class="num">Len</th><th role="columnheader" class="num">Budget</th><th role="columnheader" class="num">Points</th><th role="columnheader">Stats</th></tr></thead>
+          <tbody id="results" role="rowgroup"></tbody>
         </table>
         </div>
       </section>

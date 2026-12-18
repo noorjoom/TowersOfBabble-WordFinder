@@ -102,7 +102,7 @@ dd { margin: 0; }
 .filter-group:first-child { border-left: 0; }
 .filter-group legend { float: left; width: 100%; margin-bottom: 0.2rem; }
 #stats { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--panel-alt); }
-.length-range { display: flex; align-items: center; gap: 0.5rem; }
+.length-range { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .length-range input { width: 4.5rem; }
 
 .table-scroll { overflow-x: auto; }
@@ -123,8 +123,69 @@ td.stats { min-width: 25rem; }
 .cell .val .square { margin-right: 0.2rem; }
 dd { min-width: 0; }
 
-@media (max-width: 860px) {
-  .top-grid, .filter-grid { grid-template-columns: minmax(0, 1fr); }
-  .filter-group { border-left: 0; border-top: 1px solid var(--panel-alt); }
+/* ---------- Responsive ----------
+   Desktop (>= 1024px): layout above.
+   Tablet + mobile (< 1024px): Rack and Look up stack; result rows become cards.
+   Mobile (< 640px): filters in one column, smaller tiles and headings. */
+
+/* Fieldsets and grid items default to min-width: min-content, which pushes the page wider than the screen. */
+fieldset, .top-grid > *, .filter-grid > *, main > * { min-width: 0; }
+input[type='text'] { min-width: 0; }
+dd { overflow-wrap: anywhere; }
+
+@media (max-width: 1023px) {
+  .top-grid { grid-template-columns: minmax(0, 1fr); }
+
+  /* Filters: Kind on its own row, Resource | Length below, Stats full width */
+  .filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #kinds { grid-column: 1 / -1; }
+  .filter-group { border-top: 1px solid var(--panel-alt); }
+  #kinds { border-top: 0; }
+  #resources { border-left: 0; }
+
+  /* Result rows as cards: word + kind / Len Budget Points / stat cells */
+  table, tbody { display: block; }
+  thead { display: none; }
+  #results tr {
+    /* Kind column sized to its text; the word gets the rest and may wrap (very long words on small phones). */
+    display: grid; grid-template-columns: auto auto minmax(0, 1fr) max-content;
+    grid-template-areas: 'word word word kind' 'len budget points .' 'stats stats stats stats';
+    column-gap: 1.25rem; row-gap: 0.3rem;
+    padding: 0.6rem 0.25rem; border-bottom: 1px solid var(--rule);
+  }
+  #results td { display: block; padding: 0; border: 0; }
+  #results td.word { grid-area: word; white-space: normal; overflow-wrap: anywhere; }
+  #results td.kind { grid-area: kind; text-align: right; align-self: start; white-space: nowrap; }
+  #results td.len { grid-area: len; }
+  #results td.budget { grid-area: budget; }
+  #results td.points { grid-area: points; }
+  #results td.stats { grid-area: stats; min-width: 0; }
+  #results td.num { text-align: left; }
+  #results td.num::before {
+    content: attr(data-label); margin-right: 0.3rem;
+    font-size: 0.7rem; font-weight: 400; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .cell.first-extra { margin-left: 0; }
+}
+
+@media (max-width: 639px) {
+  main { padding: 0.5rem; gap: 0.5rem; }
+  .panel { padding: 0.6rem 0.75rem; }
+  .card-head { margin: -0.6rem -0.75rem 0.6rem; padding: 0.5rem 0.75rem; }
+  .title { font-size: 1.5rem; }
+  .filter-grid { grid-template-columns: minmax(0, 1fr); }
+  .filter-group { border-left: 0; border-top: 1px solid var(--panel-alt); padding-inline: 0; }
   .filter-group:first-child { border-top: 0; }
+  .tile { width: 2.4rem; height: 2.4rem; font-size: 1.35rem; }
+  .tiles { min-height: 2.8rem; }
+  dl { grid-template-columns: 5.5rem minmax(0, 1fr); column-gap: 0.6rem; }
+  .cell { min-width: 4.2rem; }
+
+  /* Phones: kind on its own line so word, kind and the numbers never compete for width */
+  #results tr {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    grid-template-areas: 'word word word' 'kind kind kind' 'len budget points' 'stats stats stats';
+    column-gap: 1rem;
+  }
+  #results td.kind { text-align: left; }
 }

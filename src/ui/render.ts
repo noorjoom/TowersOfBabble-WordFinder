@@ -102,18 +102,27 @@ function wordNodes(entry: WordEntry): Node[] {
 
 function cell(className: string, ...children: (Node | string)[]): HTMLTableCellElement {
   const td = el('td', '', className);
+  td.setAttribute('role', 'cell');
   td.append(...children);
   return td;
 }
 
+/** Column name shown inside the cell when rows become cards (narrow screens hide the table header). */
+function labelled(td: HTMLTableCellElement, label: string): HTMLTableCellElement {
+  td.dataset.label = label;
+  return td;
+}
+
 function resultRow(e: WordEntry): HTMLTableRowElement {
+  // Explicit roles keep table semantics when narrow screens restyle rows as cards.
   const row = el('tr');
+  row.setAttribute('role', 'row');
   row.append(
     cell('word', ...wordNodes(e)),
-    cell('', kindLabel(e.unit.kind)),
-    cell('num', String(e.word.length)),
-    cell('num', String(e.unit.budget)),
-    cell('num', String(e.unit.scrabble)),
+    cell('kind', kindLabel(e.unit.kind)),
+    labelled(cell('num len', String(e.word.length)), 'Len'),
+    labelled(cell('num budget', String(e.unit.budget)), 'Budget'),
+    labelled(cell('num points', String(e.unit.scrabble)), 'Points'),
     cell('stats', statCellsNode(e, TABLE_DECIMALS)),
   );
   return row;
