@@ -1,4 +1,4 @@
-/** Entry point for the plain shell UI: wires inputs to the search logic. */
+/** Entry point for the HUD UI: wires inputs to the search logic. */
 import type { Dictionary } from './data/dictionary';
 import { fetchDefinitions, fetchDictionary } from './data/fetchGameData';
 import { KINDS, RESOURCES, type Definition, type Kind, type Resource } from './data/types';
@@ -6,7 +6,10 @@ import { KIND_LABELS } from './format/describeUnit';
 import { lookupWord } from './search/lookup';
 import { PATTERN_HELP } from './search/pattern';
 import { availableStats, search, type SearchQuery } from './search/search';
-import { byId, clearResults, el, renderLookup, renderResults, type DefinitionsState } from './ui/render';
+import { ACCENT_ORANGE, CURSED_COLOR, INK, KIND_COLORS, RESOURCE_COLORS } from './theme/palette';
+import {
+  byId, clearResults, colorSquare, el, renderLookup, renderResults, renderTiles, type DefinitionsState,
+} from './ui/render';
 
 const DATA_BASE_URL = import.meta.env.BASE_URL;
 const INPUT_DEBOUNCE_MS = 150;
@@ -16,15 +19,24 @@ const FILTERABLE_KINDS = KINDS.filter((k) => k !== 'FACTORY');
 let definitions: Map<string, Definition> | undefined;
 let definitionsState: DefinitionsState = 'loading';
 
-function addCheckboxes(container: HTMLElement, values: readonly string[], label: (v: string) => string): void {
+/** Pill-shaped toggle chips with a colored square, like the game's kind markers. */
+function addChips(container: HTMLElement, values: readonly string[], label: (v: string) => string, color: (v: string) => string): void {
   for (const value of values) {
     const box = el('input');
     box.type = 'checkbox';
     box.value = value;
-    const wrapper = el('label');
-    wrapper.append(box, ` ${label(value)}`);
-    container.append(wrapper);
+    const chip = el('label', '', 'chip');
+    chip.append(box, colorSquare(color(value), label(value)), label(value));
+    container.append(chip);
   }
+}
+
+/** Exposes the game colors from palette.ts to the stylesheet. */
+function applyPalette(): void {
+  const root = document.documentElement.style;
+  root.setProperty('--accent', ACCENT_ORANGE);
+  root.setProperty('--ink', INK);
+  root.setProperty('--cursed', CURSED_COLOR);
 }
 
 const checkedValues = (container: HTMLElement): string[] =>
@@ -72,8 +84,10 @@ function debounce(fn: () => void): () => void {
 
 function setUpControls(dict: Dictionary): void {
   byId('pattern-help').textContent = PATTERN_HELP;
-  addCheckboxes(byId('kinds'), FILTERABLE_KINDS, (k) => KIND_LABELS[k as Kind]);
-  addCheckboxes(byId('resources'), RESOURCES, (r) => r);
+  addChips(byId('kinds'), FILTERABLE_KINDS, (k) => KIND_LABELS[k as Kind], (k) => KIND_COLORS[k as Kind]);
+  addChips(byId('resources'), RESOURCES, (r) => r, (r) => RESOURCE_COLORS[r as Resource]);
+  const rack = byId<HTMLInputElement>('rack');
+  rack.addEventListener('input', () => renderTiles(rack.value, byId('rack-tiles')));
   byId('stats').append(...availableStats(dict).map((s) => {
     const option = el('option', s);
     option.value = s;
@@ -88,6 +102,7 @@ function setUpControls(dict: Dictionary): void {
 }
 
 async function start(): Promise<void> {
+  applyPalette();
   const status = byId('status');
   try {
     const dict = await fetchDictionary(DATA_BASE_URL);

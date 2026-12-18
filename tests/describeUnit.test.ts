@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { describeUnit, KIND_LABELS } from '../src/format/describeUnit';
+import { describeUnit, describeUnitParts, KIND_LABELS } from '../src/format/describeUnit';
 import { parseUnitsFile } from '../src/data/parse';
 import { harvester, modifier, tower, unitsFile } from './fixtures';
 
@@ -28,6 +28,22 @@ describe('describeUnit', () => {
   test('factory shows inputs and interval', () => {
     const [unit] = parseUnitsFile(unitsFile([{ word: 'mill', kind: 'FACTORY', budget: 1, scrabble: 1 }]));
     expect(describeUnit(unit!)).toBe('needs 8 wood · every 25s');
+  });
+
+  test('parts tag specials/deltas with their stat and harvest resources with their resource', () => {
+    const towerParts = describeUnitParts(parse(tower('cat', { specials: [{ name: 'splash', value: 3 }] })));
+    expect(towerParts[0]).toEqual({ text: 'damage 3', stat: 'damage' });
+    expect(towerParts[3]).toEqual({ text: 'health 100' });
+    expect(towerParts.at(-1)).toEqual({ text: 'splash 3', stat: 'splash' });
+
+    const harvesterParts = describeUnitParts(parse(harvester('ore', ['ore', 'crystal'])));
+    expect(harvesterParts.slice(0, 2)).toEqual([
+      { text: 'ore', resource: 'ore' },
+      { text: 'crystal', resource: 'crystal' },
+    ]);
+
+    const modParts = describeUnitParts(parse(modifier('is', 'MODIFIER_ACTION', [{ stat: 'slow', op: 'grant', value: 47 }])));
+    expect(modParts).toEqual([{ text: 'grants slow 47', stat: 'slow' }]);
   });
 
   test('has a readable label for every kind', () => {

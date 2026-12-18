@@ -4,45 +4,56 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Towers of Babble – Word Finder</title>
-    <link rel="stylesheet" href="/src/ui/shell.css" />
+    <link rel="stylesheet" href="/src/ui/hud.css" />
   </head>
   <body>
-    <h1>Towers of Babble – Word Finder</h1>
-    <p id="status" role="status">Loading dictionary…</p>
+    <main>
+      <header class="panel">
+        <h1 class="title">Word Finder</h1>
+        <p class="subtitle"><b>Towers of Babble</b> · <span id="status" role="status">Loading dictionary…</span></p>
+      </header>
 
-    <section aria-labelledby="find-heading">
-      <h2 id="find-heading">Find words</h2>
-      <div class="row">
-        <label>Rack letters <input id="rack" autocomplete="off" placeholder="e.g. aabtre" /></label>
-        <label>Pattern <input id="pattern" autocomplete="off" placeholder="e.g. *ing" /></label>
-        <small id="pattern-help"></small>
-      </div>
-      <div class="row">
-        <fieldset id="kinds"><legend>Kind</legend></fieldset>
-        <fieldset id="resources"><legend>Harvester resource</legend></fieldset>
-        <fieldset>
-          <legend>Length</legend>
-          <label>min <input id="min-length" type="number" min="3" max="15" step="1" value="3" /></label>
-          <label>max <input id="max-length" type="number" min="3" max="15" step="1" /></label>
-        </fieldset>
-        <label>Special / stat (any of)
-          <select id="stats" multiple size="6"></select>
-        </label>
-      </div>
-      <p id="error" class="error" role="alert"></p>
-      <p id="count"></p>
-      <table>
-        <thead><tr><th>Word</th><th>Kind</th><th>Len</th><th>Budget</th><th>Scrabble</th><th>Stats</th></tr></thead>
-        <tbody id="results"></tbody>
-      </table>
-    </section>
+      <section class="panel" aria-labelledby="rack-heading">
+        <h2 id="rack-heading">Rack</h2>
+        <div class="row">
+          <label class="field">Rack letters <input id="rack" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. aabtre" /></label>
+          <label class="field">Pattern <input id="pattern" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. *ing" /></label>
+          <span id="pattern-help" class="help"></span>
+        </div>
+        <div id="rack-tiles" class="tiles empty" role="group" aria-label="Rack tiles"></div>
+      </section>
 
-    <section aria-labelledby="lookup-heading">
-      <h2 id="lookup-heading">Look up a word</h2>
-      <label>Word <input id="lookup" autocomplete="off" /></label>
-      <div id="lookup-result"></div>
-    </section>
+      <section class="panel" aria-labelledby="filter-heading">
+        <h2 id="filter-heading">Filters</h2>
+        <div class="row">
+          <fieldset id="kinds"><legend>Kind</legend></fieldset>
+          <fieldset id="resources"><legend>Harvester resource</legend></fieldset>
+        </div>
+        <div class="row top">
+          <label class="field">Min length <input id="min-length" type="number" min="3" max="15" step="1" value="3" /></label>
+          <label class="field">Max length <input id="max-length" type="number" min="3" max="15" step="1" /></label>
+          <label class="field">Special / stat (any of)
+            <select id="stats" multiple size="5"></select>
+          </label>
+        </div>
+      </section>
 
+      <section class="panel" aria-labelledby="results-heading">
+        <h2 id="results-heading">Words</h2>
+        <p id="error" class="error" role="alert"></p>
+        <p id="count" class="count"></p>
+        <table>
+          <thead><tr><th>Word</th><th>Kind</th><th class="num">Len</th><th class="num">Budget</th><th class="num">Points</th><th>Stats</th></tr></thead>
+          <tbody id="results"></tbody>
+        </table>
+      </section>
+
+      <section class="panel" aria-labelledby="lookup-heading">
+        <div class="card-head"><h2 id="lookup-heading">Look up a word</h2></div>
+        <label class="field">Word <input id="lookup" type="text" autocomplete="off" spellcheck="false" /></label>
+        <div id="lookup-result"></div>
+      </section>
+    </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

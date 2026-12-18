@@ -7,6 +7,7 @@ import { parseDefinitionsFile, parseUnitsFile, parseWordList } from '../src/data
 import type { Definition } from '../src/data/types';
 import { lookupWord } from '../src/search/lookup';
 import { search } from '../src/search/search';
+import { wordValue } from '../src/format/letterValues';
 
 const DATA = join(import.meta.dirname, '..', 'data');
 const readJson = (name: string): unknown => JSON.parse(readFileSync(join(DATA, name), 'utf8'));
@@ -54,5 +55,12 @@ describe('real game data', () => {
 
   test('lookup returns a definition for a common word', () => {
     expect(lookupWord(dict, defs, 'aardvark')).toMatchObject({ found: true, definition: { partOfSpeech: 'noun' } });
+  });
+});
+
+describe('letter values vs real data', () => {
+  test('tile letter values reproduce every word\'s scrabble value', () => {
+    const mismatches = dict.entries.filter((e) => wordValue(e.word) !== e.unit.scrabble);
+    expect(mismatches).toEqual([]);
   });
 });

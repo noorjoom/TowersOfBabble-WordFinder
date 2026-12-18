@@ -8,18 +8,34 @@ test.beforeEach(async ({ page }) => {
 test('rack search lists buildable words, longest first', async ({ page }) => {
   await page.getByLabel('Rack letters').fill('retains');
   await expect(page.locator('#count')).toContainText('words found');
-  const firstWord = await page.locator('#results tr td:first-child').first().textContent();
-  expect(firstWord?.replace(' (cursed)', '')).toHaveLength(7);
+  const firstWord = await page.locator('#results td.word .w').first().textContent();
+  expect(firstWord).toHaveLength(7);
+});
+
+test('rack letters show as tiles with point values', async ({ page }) => {
+  await page.getByLabel('Rack letters').fill('qe');
+  const tiles = page.locator('#rack-tiles .tile');
+  await expect(tiles).toHaveCount(2);
+  await expect(tiles.nth(0)).toHaveText('q10');
+  await expect(tiles.nth(1)).toHaveText('e1');
+});
+
+test('kind labels use the game kind colors', async ({ page }) => {
+  await page.getByLabel('Pattern').fill('axe');
+  const kind = page.locator('#results .kind-label').first();
+  await expect(kind).toHaveText('Harvester');
+  await expect(kind).toHaveCSS('color', 'rgb(179, 210, 26)');
 });
 
 test('rack + pattern + kind filter combine', async ({ page }) => {
   await page.getByLabel('Rack letters').fill('actingsx');
   await page.getByLabel('Pattern').fill('*ing');
-  await page.getByLabel('Tower').check();
+  await page.locator('#kinds .chip', { hasText: 'Tower' }).click();
+  await expect(page.getByLabel('Tower')).toBeChecked();
   await expect(page.locator('#count')).toContainText('words found');
-  const words = await page.locator('#results tr td:first-child').allTextContents();
+  const words = await page.locator('#results td.word .w').allTextContents();
   expect(words.length).toBeGreaterThan(0);
-  for (const w of words) expect(w).toMatch(/ing( \(cursed\))?$/);
+  for (const w of words) expect(w).toMatch(/ing$/);
   const kinds = await page.locator('#results tr td:nth-child(2)').allTextContents();
   expect(kinds.every((k) => k === 'Tower')).toBe(true);
 });

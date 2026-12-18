@@ -1,0 +1,88 @@
+/*
+ * Light "in-game HUD" look of Towers of Babble.
+ * Game colors (--accent, --ink, kind/stat colors) are set from src/theme/palette.ts at startup.
+ * Neutral greys and the tile cream are approximated from the game's screenshots.
+ */
+:root {
+  --accent: #ff8e12;
+  --ink: #526a93;
+  --cursed: #b04fe0;
+  --hud-bg: #e4e5e7;
+  --panel: #ffffff;
+  --panel-alt: #eef0f3;
+  --rule: #c9ccd1;
+  --text: #1e1e1e;
+  --muted: #8a8f98;
+  --tile: #f2e9c4;
+  --tile-edge: #d6c997;
+  --font: 'Bahnschrift', 'Bahnschrift SemiCondensed', 'DIN Alternate', 'Roboto Condensed', 'Arial Narrow', system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--hud-bg); color: var(--text); font-family: var(--font); }
+main { max-width: 1200px; margin: 0 auto; padding: 1rem; display: grid; gap: 1rem; }
+
+.panel { background: var(--panel); border: 1px solid var(--rule); padding: 0.75rem 1rem; }
+.panel h2 { margin: 0 0 0.6rem; font-size: 1.1rem; color: var(--muted); font-weight: 400; border-bottom: 1px solid var(--rule); padding-bottom: 0.2rem; }
+
+.title { margin: 0; color: var(--accent); font-size: 2rem; letter-spacing: 0.02em; text-transform: uppercase; font-weight: 700; border-bottom: 2px solid var(--text); }
+.subtitle { margin: 0.3rem 0 0; font-size: 0.85rem; }
+.subtitle b { font-weight: 700; }
+
+label.field { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.8rem; color: var(--muted); text-transform: uppercase; }
+input[type='text'], input[type='number'], select {
+  font: inherit; font-size: 1.1rem; color: var(--text); background: var(--panel-alt);
+  border: 1px solid var(--rule); border-radius: 4px; padding: 0.3rem 0.5rem;
+}
+input:focus-visible, select:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.help { color: var(--muted); font-size: 0.8rem; }
+
+.row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; }
+
+/* Letter tiles */
+.tiles { display: flex; flex-wrap: wrap; gap: 0.35rem; min-height: 3.4rem; margin-top: 0.6rem; }
+.tile {
+  position: relative; width: 3rem; height: 3rem; background: var(--tile);
+  border: 1px solid var(--tile-edge); border-radius: 3px; box-shadow: 0 3px 0 var(--tile-edge), 0 4px 6px rgba(0, 0, 0, 0.18);
+  display: grid; place-items: center; font-size: 1.7rem; font-weight: 700; text-transform: uppercase;
+}
+.tile small { position: absolute; right: 0.25rem; bottom: 0.1rem; font-size: 0.6rem; font-weight: 400; }
+.tiles.small .tile { width: 2.2rem; height: 2.2rem; font-size: 1.2rem; }
+.tiles.empty::before { content: 'Type your letters above'; color: var(--muted); font-size: 0.85rem; align-self: center; }
+
+/* Filter chips (pill buttons like the game's REROLL / SHUFFLE) */
+fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+legend { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; margin-bottom: 0.3rem; padding: 0; }
+.chip { position: relative; display: inline-flex; align-items: center; gap: 0.35rem; border: 1px solid var(--rule); border-radius: 999px;
+  padding: 0.2rem 0.75rem; background: var(--panel-alt); font-size: 0.8rem; text-transform: uppercase; cursor: pointer; }
+.chip input { position: absolute; opacity: 0; pointer-events: none; }
+.chip:has(input:checked) { border-color: var(--ink); background: var(--panel); box-shadow: inset 0 0 0 1px var(--ink); }
+.chip:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 1px; }
+
+.square { display: inline-block; width: 0.6rem; height: 0.6rem; flex: none; }
+
+/* Results (styled like the in-game Inventory list) */
+.error { color: #c62828; min-height: 1.2em; margin: 0.5rem 0 0; }
+.count { color: var(--muted); font-size: 0.85rem; margin: 0.25rem 0; }
+table { border-collapse: collapse; width: 100%; }
+th { text-align: left; font-weight: 400; font-size: 0.75rem; color: var(--muted); text-transform: uppercase; border-bottom: 1px solid var(--rule); padding: 0.25rem 0.5rem; }
+td { padding: 0.3rem 0.5rem; border-bottom: 1px solid var(--panel-alt); font-size: 0.9rem; vertical-align: top; }
+td.word { font-size: 1.05rem; font-weight: 700; text-transform: uppercase; white-space: nowrap; }
+td.word .square { margin-left: 0.4rem; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.cursed-word { color: var(--cursed); }
+.badge { font-size: 0.65rem; border: 1px solid currentColor; border-radius: 999px; padding: 0 0.4rem; margin-left: 0.4rem; vertical-align: middle; font-weight: 400; }
+.kind-label { font-weight: 700; }
+.stat { font-weight: 700; }
+
+/* Lookup card (styled like the game's "Upgrade a Letter" dialog) */
+.card-head { background: var(--panel-alt); margin: -0.75rem -1rem 0.75rem; padding: 0.6rem 1rem; border-bottom: 1px solid var(--rule); }
+.card-head h2 { color: var(--ink); font-weight: 700; font-size: 1.4rem; border: 0; margin: 0; padding: 0; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.3rem 1rem; margin: 0.75rem 0 0; }
+dt { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; }
+dd { margin: 0; }
+
+/* Layout tweaks */
+.row.top { align-items: flex-start; }
+.error:empty { display: none; }
+.tiles.small .tile small { font-size: 0.5rem; right: 0.15rem; }
