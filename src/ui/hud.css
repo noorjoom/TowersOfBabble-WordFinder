@@ -107,18 +107,21 @@ dd { margin: 0; }
 
 .table-scroll { overflow-x: auto; }
 
-/* Stats column: fixed mini-columns (aligned across rows) + extras line */
-td.stats { min-width: 24rem; }
-.statblock .cols { display: grid; grid-template-columns: repeat(5, 4.4rem); column-gap: 0.4rem; }
-.statblock .col { display: flex; flex-direction: column; line-height: 1.15; }
-.statblock .col.wide { grid-column: span 2; }
-.statblock .lbl { font-size: 0.62rem; color: var(--muted); letter-spacing: 0.04em; }
-.statblock .val { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.statblock .val .square { margin-right: 0.2rem; }
-.statblock .extras { margin-top: 0.2rem; font-size: 0.85rem; }
-/* In the narrower lookup card the columns wrap instead of overflowing */
+/* Stats: every stat is a same-size cell (short label over value); full name on hover.
+   Fixed cell widths keep the same stat in the same position on every row of a kind. */
+td.stats { min-width: 25rem; }
+.cells { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.cell {
+  min-width: 4.6rem; display: flex; flex-direction: column; line-height: 1.15;
+  background: var(--panel-alt); border-radius: 3px; padding: 0.15rem 0.35rem; cursor: help;
+}
+.cell.wide { min-width: 9.45rem; }
+.cell.first-extra { margin-left: 0.6rem; }
+.cell .lbl { font-size: 0.6rem; color: var(--muted); letter-spacing: 0.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Values never get cut off: a cell grows instead (rare; keeps alignment for normal values). */
+.cell .val { font-weight: 700; font-size: 0.9rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cell .val .square { margin-right: 0.2rem; }
 dd { min-width: 0; }
-dd .statblock .cols { grid-template-columns: repeat(auto-fill, minmax(3.6rem, max-content)); row-gap: 0.3rem; }
 
 @media (max-width: 860px) {
   .top-grid, .filter-grid { grid-template-columns: minmax(0, 1fr); }

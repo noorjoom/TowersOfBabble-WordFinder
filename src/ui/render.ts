@@ -1,6 +1,7 @@
 /** DOM rendering for the HUD UI. Uses textContent only (no innerHTML) so data is never parsed as HTML. */
-import type { Kind, WordEntry } from '../data/types';
-import { KIND_LABELS, statBlock, type DescribedPart, type StatColumn } from '../format/describeUnit';
+import type { Kind, Resource, WordEntry } from '../data/types';
+import { KIND_LABELS } from '../format/describeUnit';
+import { statCells, type StatCell } from '../format/statCells';
 import { letterValue } from '../format/letterValues';
 import type { LookupResult } from '../search/lookup';
 import { KIND_COLORS, RESOURCE_COLORS, statColor } from '../theme/palette';
@@ -48,50 +49,48 @@ function kindLabel(kind: Kind): HTMLSpanElement {
   return label;
 }
 
-function partNode(part: DescribedPart): Node {
-  const color = part.resource ? RESOURCE_COLORS[part.resource] : part.stat ? statColor(part.stat) : undefined;
-  if (!color) return document.createTextNode(part.text);
-  const span = el('span', part.text, 'stat');
-  span.style.color = color;
-  return span;
+/** Decimals in the results table (compact) vs the lookup card (precise). */
+export const TABLE_DECIMALS = 1;
+export const LOOKUP_DECIMALS = 2;
+
+function resourceValue(resources: readonly Resource[]): Node[] {
+  return resources.flatMap((r, i) => {
+    const name = el('span', r);
+    name.style.color = RESOURCE_COLORS[r];
+    return [...(i > 0 ? [document.createTextNode(' + ')] : []), colorSquare(RESOURCE_COLORS[r], r), name];
+  });
 }
 
-function columnValue(column: StatColumn): HTMLSpanElement {
+function cellNode(cell: StatCell, startsExtras: boolean): HTMLSpanElement {
+  const classes = ['cell', cell.resources ? 'wide' : '', startsExtras ? 'first-extra' : ''].filter(Boolean).join(' ');
+  const node = el('span', '', classes);
+  node.title = cell.name;
+  // Screen readers hear the full name instead of the abbreviation.
+  const label = el('span', cell.label, 'lbl');
+  label.setAttribute('aria-hidden', 'true');
   const value = el('span', '', 'val');
-  if (column.resources) {
-    value.append(...column.resources.flatMap((r, i) => [
-      ...(i > 0 ? [document.createTextNode(' + ')] : []),
-      colorSquare(RESOURCE_COLORS[r], r),
-      partNode({ text: r, resource: r }),
-    ]));
-    return value;
+  if (cell.resources) {
+    value.append(...resourceValue(cell.resources));
+  } else {
+    value.textContent = cell.value;
   }
-  value.textContent = column.value;
-  if (column.stat) value.style.color = statColor(column.stat);
-  return value;
-}
-
-function columnNode(column: StatColumn): HTMLSpanElement {
-  const node = el('span', '', column.resources ? 'col wide' : 'col');
-  node.append(el('span', column.label, 'lbl'), columnValue(column));
+  if (cell.stat) {
+    const color = statColor(cell.stat);
+    label.style.color = color;
+    value.style.color = color;
+  }
+  node.append(label, el('span', `${cell.name}: `, 'visually-hidden'), value);
   return node;
 }
 
-/** Base stats as fixed, aligned columns; specials / mod effects on the line below. */
-function statBlockNode(entry: WordEntry): HTMLDivElement {
-  const { columns, extras } = statBlock(entry.unit);
-  const block = el('div', '', 'statblock');
-  if (columns.length > 0) {
-    const cols = el('div', '', 'cols');
-    cols.append(...columns.map(columnNode));
-    block.append(cols);
-  }
-  if (extras.length > 0) {
-    const line = el('div', '', 'extras');
-    line.append(...extras.flatMap((part, i) => (i === 0 ? [partNode(part)] : [document.createTextNode(' · '), partNode(part)])));
-    block.append(line);
-  }
-  return block;
+/** Every stat as a same-size cell (short label over value); specials / effects follow a divider. */
+function statCellsNode(entry: WordEntry, decimals: number): HTMLDivElement {
+  const cells = statCells(entry.unit, decimals);
+  const firstExtra = cells.findIndex((c) => c.group === 'extra');
+  const grid = el('div', '', 'cells');
+  // Divider only between base stats and extras; mods have no base stats, so they get none.
+  grid.append(...cells.map((c, i) => cellNode(c, i === firstExtra && i > 0)));
+  return grid;
 }
 
 function wordNodes(entry: WordEntry): Node[] {
@@ -115,7 +114,7 @@ function resultRow(e: WordEntry): HTMLTableRowElement {
     cell('num', String(e.word.length)),
     cell('num', String(e.unit.budget)),
     cell('num', String(e.unit.scrabble)),
-    cell('stats', statBlockNode(e)),
+    cell('stats', statCellsNode(e, TABLE_DECIMALS)),
   );
   return row;
 }
@@ -163,7 +162,7 @@ export function renderLookup(result: LookupResult | undefined, target: HTMLEleme
   add('Kind', kindLabel(entry.unit.kind), ...(entry.isCursed ? [el('span', 'cursed', 'badge cursed-word')] : []));
   add('Playable', entry.isPlayable ? 'yes' : 'no – shorter than 3 letters');
   add('Budget / Points', `${entry.unit.budget} / ${entry.unit.scrabble}`);
-  add('Stats', statBlockNode(entry));
+  add('Stats', statCellsNode(entry, LOOKUP_DECIMALS));
   add('Definition', definition ? `(${definition.partOfSpeech}) ${definition.text}` : MISSING_DEFINITION_TEXT[definitionsState]);
   target.replaceChildren(tiles, list);
 }
