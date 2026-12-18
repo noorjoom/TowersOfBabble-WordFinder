@@ -83,6 +83,45 @@ dt { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; }
 dd { margin: 0; }
 
 /* Layout tweaks */
-.row.top { align-items: flex-start; }
 .error:empty { display: none; }
 .tiles.small .tile small { font-size: 0.5rem; right: 0.15rem; }
+.card-head h2 { font-size: 1.15rem; }
+.field.grow { flex: 1 1 12rem; }
+.field.grow input { width: 100%; }
+#pattern-help { margin: 0.4rem 0 0; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Top row: Rack (wider) beside Look up; stacks on narrow screens */
+.top-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1rem; align-items: start; }
+#lookup { width: 100%; }
+#lookup-result .tiles { min-height: 0; }
+
+/* Filters: one row (Kind | Resource | Length), Stats on its own full-width row */
+.filter-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr) minmax(0, 1fr); }
+.filter-group { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0.4rem; padding: 0.6rem 0.75rem 0.75rem; border-left: 1px solid var(--panel-alt); }
+.filter-group:first-child { border-left: 0; }
+.filter-group legend { float: left; width: 100%; margin-bottom: 0.2rem; }
+#stats { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--panel-alt); }
+.length-range { display: flex; align-items: center; gap: 0.5rem; }
+.length-range input { width: 4.5rem; }
+
+.table-scroll { overflow-x: auto; }
+
+/* Stats column: fixed mini-columns (aligned across rows) + extras line */
+td.stats { min-width: 24rem; }
+.statblock .cols { display: grid; grid-template-columns: repeat(5, 4.4rem); column-gap: 0.4rem; }
+.statblock .col { display: flex; flex-direction: column; line-height: 1.15; }
+.statblock .col.wide { grid-column: span 2; }
+.statblock .lbl { font-size: 0.62rem; color: var(--muted); letter-spacing: 0.04em; }
+.statblock .val { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.statblock .val .square { margin-right: 0.2rem; }
+.statblock .extras { margin-top: 0.2rem; font-size: 0.85rem; }
+/* In the narrower lookup card the columns wrap instead of overflowing */
+dd { min-width: 0; }
+dd .statblock .cols { grid-template-columns: repeat(auto-fill, minmax(3.6rem, max-content)); row-gap: 0.3rem; }
+
+@media (max-width: 860px) {
+  .top-grid, .filter-grid { grid-template-columns: minmax(0, 1fr); }
+  .filter-group { border-left: 0; border-top: 1px solid var(--panel-alt); }
+  .filter-group:first-child { border-top: 0; }
+}

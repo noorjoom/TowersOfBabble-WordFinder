@@ -8,23 +8,48 @@ export const KIND_LABELS: Readonly<Record<Kind, string>> = {
   FACTORY: 'Factory',
 };
 
-/** One piece of a unit summary. `stat` / `resource` let the UI color it. */
+/** One special / mod effect. `stat` / `resource` let the UI color it. */
 export interface DescribedPart {
   readonly text: string;
   readonly stat?: string;
   readonly resource?: Resource;
 }
 
-const SEPARATOR = ' · ';
+/** One fixed base-stat column (same position on every row of the same kind). */
+export interface StatColumn {
+  readonly label: string;
+  readonly value: string;
+  readonly stat?: string;
+  readonly resources?: readonly Resource[];
+}
+
+/** Base stats as aligned columns, plus specials / mod effects as colored extras. */
+export interface StatBlock {
+  readonly columns: readonly StatColumn[];
+  readonly extras: readonly DescribedPart[];
+}
+
 const RESOURCE_SEPARATOR = ' + ';
 const MAX_DECIMALS = 2;
+/** Outside this range numbers print in exponent form, where the exponent-shift rounding can't be used. */
+const MIN_SHIFTABLE = 1e-6;
+const MAX_SHIFTABLE = 1e21;
 
-/** Rounds to at most 2 decimals and drops trailing zeros: 20.50 -> "20.5". */
-const fmt = (value: number): string => String(Number(value.toFixed(MAX_DECIMALS)));
+/**
+ * Rounds half away from zero to at most 2 decimals and drops trailing zeros:
+ * 20.50 -> "20.5", 0.705 -> "0.71", -0.705 -> "-0.71".
+ * Shifting via the exponent avoids binary float errors (0.705.toFixed(2) gives "0.70").
+ */
+function fmt(value: number): string {
+  const magnitude = Math.abs(value);
+  if (!Number.isFinite(value) || magnitude < MIN_SHIFTABLE || magnitude >= MAX_SHIFTABLE) {
+    return String(Number(value.toFixed(MAX_DECIMALS)));
+  }
+  const rounded = Number(`${Math.round(Number(`${magnitude}e${MAX_DECIMALS}`))}e-${MAX_DECIMALS}`);
+  return String(value < 0 && rounded !== 0 ? -rounded : rounded);
+}
 
-const plain = (text: string): DescribedPart => ({ text });
 const specialPart = (s: Special): DescribedPart => ({ text: `${s.name} ${fmt(s.value)}`, stat: s.name });
-const resourcePart = (r: Resource): DescribedPart => ({ text: r, resource: r });
 
 function deltaPart(d: StatDelta): DescribedPart {
   switch (d.op) {
@@ -37,40 +62,40 @@ function deltaPart(d: StatDelta): DescribedPart {
   }
 }
 
-/** Unit summary as separate parts, so the UI can color stats and resources. */
-export function describeUnitParts(unit: Unit): DescribedPart[] {
+/** Splits a unit's stats into fixed columns and extras for the results table and lookup card. */
+export function statBlock(unit: Unit): StatBlock {
   switch (unit.kind) {
     case 'TOWER':
-      return [
-        { text: `damage ${fmt(unit.damage)}`, stat: 'damage' }, { text: `range ${fmt(unit.range)}`, stat: 'range' },
-        plain(`every ${fmt(unit.attackInterval)}s`), plain(`health ${fmt(unit.health)}`),
-        { text: `armor ${fmt(unit.armor)}`, stat: 'armor' }, ...unit.specials.map(specialPart),
-      ];
+      return {
+        columns: [
+          { label: 'DMG', value: fmt(unit.damage), stat: 'damage' },
+          { label: 'RNG', value: fmt(unit.range), stat: 'range' },
+          { label: 'SPD', value: `${fmt(unit.attackInterval)}s` },
+          { label: 'HP', value: fmt(unit.health) },
+          { label: 'ARM', value: fmt(unit.armor), stat: 'armor' },
+        ],
+        extras: unit.specials.map(specialPart),
+      };
     case 'HARVESTER':
-      return [
-        ...unit.harvestResources.map(resourcePart),
-        plain(`${fmt(unit.harvestAmount)} every ${fmt(unit.harvestInterval)}s`),
-        plain(`range ${fmt(unit.harvestRange)}`), plain(`health ${fmt(unit.health)}`),
-        ...unit.specials.map(specialPart),
-      ];
+      return {
+        columns: [
+          { label: 'RES', value: unit.harvestResources.join(RESOURCE_SEPARATOR), resources: unit.harvestResources },
+          { label: 'YIELD', value: `${fmt(unit.harvestAmount)} / ${fmt(unit.harvestInterval)}s` },
+          { label: 'RNG', value: fmt(unit.harvestRange) },
+          { label: 'HP', value: fmt(unit.health) },
+        ],
+        extras: unit.specials.map(specialPart),
+      };
     case 'MODIFIER_QUALITY':
     case 'MODIFIER_ACTION':
-      return unit.deltas.map(deltaPart);
+      return { columns: [], extras: unit.deltas.map(deltaPart) };
     case 'FACTORY':
-      return [
-        plain(`needs ${unit.inputs.map((i) => `${i.amount} ${i.resource}`).join(RESOURCE_SEPARATOR)}`),
-        plain(`every ${fmt(unit.productionInterval)}s`),
-      ];
+      return {
+        columns: [
+          { label: 'NEEDS', value: unit.inputs.map((i) => `${i.amount} ${i.resource}`).join(RESOURCE_SEPARATOR) },
+          { label: 'EVERY', value: `${fmt(unit.productionInterval)}s` },
+        ],
+        extras: [],
+      };
   }
-}
-
-/** Text placed between two consecutive parts: resources are joined with " + ", everything else with " · ". */
-export const separatorBetween = (a: DescribedPart, b: DescribedPart): string =>
-  a.resource && b.resource ? RESOURCE_SEPARATOR : SEPARATOR;
-
-/** One-line, human-readable summary of a unit's stats. */
-export function describeUnit(unit: Unit): string {
-  return describeUnitParts(unit)
-    .map((part, i, parts) => (i === 0 ? part.text : separatorBetween(parts[i - 1]!, part) + part.text))
-    .join('');
 }

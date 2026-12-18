@@ -1,6 +1,6 @@
 /** DOM rendering for the HUD UI. Uses textContent only (no innerHTML) so data is never parsed as HTML. */
 import type { Kind, WordEntry } from '../data/types';
-import { describeUnitParts, KIND_LABELS, separatorBetween, type DescribedPart } from '../format/describeUnit';
+import { KIND_LABELS, statBlock, type DescribedPart, type StatColumn } from '../format/describeUnit';
 import { letterValue } from '../format/letterValues';
 import type { LookupResult } from '../search/lookup';
 import { KIND_COLORS, RESOURCE_COLORS, statColor } from '../theme/palette';
@@ -37,6 +37,8 @@ export function colorSquare(color: string, title: string): HTMLSpanElement {
   const square = el('span', '', 'square');
   square.style.background = color;
   square.title = title;
+  // Decorative: the same information is always shown as text next to it.
+  square.setAttribute('aria-hidden', 'true');
   return square;
 }
 
@@ -54,9 +56,42 @@ function partNode(part: DescribedPart): Node {
   return span;
 }
 
-function statsNodes(entry: WordEntry): Node[] {
-  return describeUnitParts(entry.unit).flatMap((part, i, parts) =>
-    i === 0 ? [partNode(part)] : [document.createTextNode(separatorBetween(parts[i - 1]!, part)), partNode(part)]);
+function columnValue(column: StatColumn): HTMLSpanElement {
+  const value = el('span', '', 'val');
+  if (column.resources) {
+    value.append(...column.resources.flatMap((r, i) => [
+      ...(i > 0 ? [document.createTextNode(' + ')] : []),
+      colorSquare(RESOURCE_COLORS[r], r),
+      partNode({ text: r, resource: r }),
+    ]));
+    return value;
+  }
+  value.textContent = column.value;
+  if (column.stat) value.style.color = statColor(column.stat);
+  return value;
+}
+
+function columnNode(column: StatColumn): HTMLSpanElement {
+  const node = el('span', '', column.resources ? 'col wide' : 'col');
+  node.append(el('span', column.label, 'lbl'), columnValue(column));
+  return node;
+}
+
+/** Base stats as fixed, aligned columns; specials / mod effects on the line below. */
+function statBlockNode(entry: WordEntry): HTMLDivElement {
+  const { columns, extras } = statBlock(entry.unit);
+  const block = el('div', '', 'statblock');
+  if (columns.length > 0) {
+    const cols = el('div', '', 'cols');
+    cols.append(...columns.map(columnNode));
+    block.append(cols);
+  }
+  if (extras.length > 0) {
+    const line = el('div', '', 'extras');
+    line.append(...extras.flatMap((part, i) => (i === 0 ? [partNode(part)] : [document.createTextNode(' · '), partNode(part)])));
+    block.append(line);
+  }
+  return block;
 }
 
 function wordNodes(entry: WordEntry): Node[] {
@@ -80,7 +115,7 @@ function resultRow(e: WordEntry): HTMLTableRowElement {
     cell('num', String(e.word.length)),
     cell('num', String(e.unit.budget)),
     cell('num', String(e.unit.scrabble)),
-    cell('', ...statsNodes(e)),
+    cell('stats', statBlockNode(e)),
   );
   return row;
 }
@@ -128,7 +163,7 @@ export function renderLookup(result: LookupResult | undefined, target: HTMLEleme
   add('Kind', kindLabel(entry.unit.kind), ...(entry.isCursed ? [el('span', 'cursed', 'badge cursed-word')] : []));
   add('Playable', entry.isPlayable ? 'yes' : 'no – shorter than 3 letters');
   add('Budget / Points', `${entry.unit.budget} / ${entry.unit.scrabble}`);
-  add('Stats', ...statsNodes(entry));
+  add('Stats', statBlockNode(entry));
   add('Definition', definition ? `(${definition.partOfSpeech}) ${definition.text}` : MISSING_DEFINITION_TEXT[definitionsState]);
   target.replaceChildren(tiles, list);
 }

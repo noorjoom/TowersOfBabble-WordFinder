@@ -13,45 +13,52 @@
         <p class="subtitle"><b>Towers of Babble</b> · <span id="status" role="status">Loading dictionary…</span></p>
       </header>
 
-      <section class="panel" aria-labelledby="rack-heading">
-        <h2 id="rack-heading">Rack</h2>
-        <div class="row">
-          <label class="field">Rack letters <input id="rack" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. aabtre" /></label>
-          <label class="field">Pattern <input id="pattern" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. *ing" /></label>
-          <span id="pattern-help" class="help"></span>
-        </div>
-        <div id="rack-tiles" class="tiles empty" role="group" aria-label="Rack tiles"></div>
-      </section>
+      <div class="top-grid">
+        <section class="panel" aria-labelledby="rack-heading">
+          <div class="card-head"><h2 id="rack-heading">Rack</h2></div>
+          <div class="row">
+            <label class="field grow">Rack letters <input id="rack" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. aabtre" /></label>
+            <label class="field grow">Pattern <input id="pattern" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. *ing" /></label>
+          </div>
+          <p id="pattern-help" class="help"></p>
+          <div id="rack-tiles" class="tiles empty" role="group" aria-label="Rack tiles"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="lookup-heading">
+          <div class="card-head"><h2 id="lookup-heading">Look up a word</h2></div>
+          <label class="field">Word <input id="lookup" type="text" autocomplete="off" spellcheck="false" /></label>
+          <div id="lookup-result"></div>
+        </section>
+      </div>
 
       <section class="panel" aria-labelledby="filter-heading">
-        <h2 id="filter-heading">Filters</h2>
-        <div class="row">
-          <fieldset id="kinds"><legend>Kind</legend></fieldset>
-          <fieldset id="resources"><legend>Harvester resource</legend></fieldset>
-        </div>
-        <div class="row top">
-          <label class="field">Min length <input id="min-length" type="number" min="3" max="15" step="1" value="3" /></label>
-          <label class="field">Max length <input id="max-length" type="number" min="3" max="15" step="1" /></label>
-          <label class="field">Special / stat (any of)
-            <select id="stats" multiple size="5"></select>
-          </label>
+        <div class="card-head"><h2 id="filter-heading">Filters</h2></div>
+        <div class="filter-grid">
+          <fieldset id="kinds" class="filter-group"><legend>Kind</legend></fieldset>
+          <fieldset id="resources" class="filter-group"><legend>Harvester resource</legend></fieldset>
+          <fieldset class="filter-group">
+            <legend>Length</legend>
+            <div class="length-range">
+              <label><span class="visually-hidden">Min length</span><input id="min-length" type="number" min="3" max="15" step="1" value="3" /></label>
+              <span aria-hidden="true">–</span>
+              <label><span class="visually-hidden">Max length</span><input id="max-length" type="number" min="3" max="15" step="1" placeholder="15" /></label>
+              <span class="help">letters</span>
+            </div>
+          </fieldset>
+          <fieldset id="stats" class="filter-group"><legend>Special / stat (any of)</legend></fieldset>
         </div>
       </section>
 
       <section class="panel" aria-labelledby="results-heading">
-        <h2 id="results-heading">Words</h2>
+        <div class="card-head"><h2 id="results-heading">Words</h2></div>
         <p id="error" class="error" role="alert"></p>
         <p id="count" class="count"></p>
+        <div class="table-scroll">
         <table>
           <thead><tr><th>Word</th><th>Kind</th><th class="num">Len</th><th class="num">Budget</th><th class="num">Points</th><th>Stats</th></tr></thead>
           <tbody id="results"></tbody>
         </table>
-      </section>
-
-      <section class="panel" aria-labelledby="lookup-heading">
-        <div class="card-head"><h2 id="lookup-heading">Look up a word</h2></div>
-        <label class="field">Word <input id="lookup" type="text" autocomplete="off" spellcheck="false" /></label>
-        <div id="lookup-result"></div>
+        </div>
       </section>
     </main>
     <script type="module" src="/src/main.ts"></script>

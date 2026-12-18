@@ -6,7 +6,7 @@ import { KIND_LABELS } from './format/describeUnit';
 import { lookupWord } from './search/lookup';
 import { PATTERN_HELP } from './search/pattern';
 import { availableStats, search, type SearchQuery } from './search/search';
-import { ACCENT_ORANGE, CURSED_COLOR, INK, KIND_COLORS, RESOURCE_COLORS } from './theme/palette';
+import { ACCENT_ORANGE, CURSED_COLOR, INK, KIND_COLORS, RESOURCE_COLORS, statColor } from './theme/palette';
 import {
   byId, clearResults, colorSquare, el, renderLookup, renderResults, renderTiles, type DefinitionsState,
 } from './ui/render';
@@ -51,7 +51,7 @@ function readQuery(): SearchQuery {
     pattern: byId<HTMLInputElement>('pattern').value,
     kinds: checkedValues(byId('kinds')) as Kind[],
     resources: checkedValues(byId('resources')) as Resource[],
-    stats: [...byId<HTMLSelectElement>('stats').selectedOptions].map((o) => o.value),
+    stats: checkedValues(byId('stats')),
     minLength: optionalNumber(byId('min-length')),
     maxLength: optionalNumber(byId('max-length')),
   };
@@ -88,11 +88,7 @@ function setUpControls(dict: Dictionary): void {
   addChips(byId('resources'), RESOURCES, (r) => r, (r) => RESOURCE_COLORS[r as Resource]);
   const rack = byId<HTMLInputElement>('rack');
   rack.addEventListener('input', () => renderTiles(rack.value, byId('rack-tiles')));
-  byId('stats').append(...availableStats(dict).map((s) => {
-    const option = el('option', s);
-    option.value = s;
-    return option;
-  }));
+  addChips(byId('stats'), availableStats(dict), (s) => s.replaceAll('_', ' '), statColor);
   const onSearchChange = debounce(() => runSearch(dict));
   for (const id of ['rack', 'pattern', 'min-length', 'max-length', 'kinds', 'resources', 'stats']) {
     byId(id).addEventListener('input', onSearchChange);
