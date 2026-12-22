@@ -50,6 +50,24 @@ input:focus-visible, select:focus-visible { outline: 2px solid var(--ink); outli
 .tiles.small .tile { width: 2.2rem; height: 2.2rem; font-size: 1.2rem; }
 .tiles.empty::before { content: 'Type your letters above'; color: var(--muted); font-size: 0.85rem; align-self: center; }
 
+/* Used-word message and "Clear the rack" options */
+.used-word { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; font-size: 0.9rem; }
+/* Not hidden when empty: screen readers only announce changes to an element that is already rendered. */
+.used-word:not(:empty) { margin-top: 0.6rem; }
+.clear-rack { margin-top: 0.75rem; }
+.clear-rack { position: relative; }
+.clear-rack summary { display: inline-block; font-size: 0.85rem; padding: 0.3rem 1rem; list-style: none; }
+.clear-rack summary::-webkit-details-marker { display: none; }
+.clear-rack[open] summary { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.clear-options, .clear-words { list-style: none; margin: 0; padding: 0; }
+.clear-option { padding: 0.6rem 0; border-bottom: 1px solid var(--panel-alt); }
+.clear-option:last-child { border-bottom: 0; padding-bottom: 0; }
+.clear-words { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; }
+.clear-words li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; min-width: 0; }
+.clear-words .w { font-weight: 700; text-transform: uppercase; overflow-wrap: anywhere; }
+.clear-summary { margin: 0.3rem 0 0; font-size: 0.8rem; color: var(--muted); }
+.clear-summary.full { color: var(--ink); font-weight: 700; }
+
 /* Filter chips (pill buttons like the game's REROLL / SHUFFLE) */
 fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
 legend { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; margin-bottom: 0.3rem; padding: 0; }
@@ -59,11 +77,26 @@ legend { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; marg
 .chip:has(input:checked) { border-color: var(--ink); background: var(--panel); box-shadow: inset 0 0 0 1px var(--ink); }
 .chip:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 1px; }
 
+/* Any / All switch: sits on its own line above the chips it applies to */
+.match-mode { display: flex; gap: 0.4rem; width: 100%; }
+.match-mode .chip { border-radius: 4px; }
+.cursed-square { background: var(--cursed); }
+
 .square { display: inline-block; width: 0.6rem; height: 0.6rem; flex: none; }
 
 /* Results (styled like the in-game Inventory list) */
 .error { color: #c62828; min-height: 1.2em; margin: 0.5rem 0 0; }
 .count { color: var(--muted); font-size: 0.85rem; margin: 0.25rem 0; }
+.results-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.25rem 1rem; }
+.sort { display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); text-transform: uppercase; }
+.sort select { font-size: 0.9rem; }
+.pill-button { padding: 0.2rem 0.75rem; font: inherit; font-size: 0.75rem; text-transform: uppercase; white-space: nowrap; cursor: pointer;
+  color: var(--ink); background: var(--panel-alt); border: 1px solid var(--rule); border-radius: 999px; }
+.pill-button:hover { border-color: var(--ink); }
+.pill-button:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.show-more { display: block; margin: 0.75rem auto 0; padding: 0.4rem 1.5rem; font-size: 1rem; }
+.show-more[hidden] { display: none; }
+td.use { text-align: right; }
 table { border-collapse: collapse; width: 100%; }
 th { text-align: left; font-weight: 400; font-size: 0.75rem; color: var(--muted); text-transform: uppercase; border-bottom: 1px solid var(--rule); padding: 0.25rem 0.5rem; }
 td { padding: 0.3rem 0.5rem; border-bottom: 1px solid var(--panel-alt); font-size: 0.9rem; vertical-align: top; }
@@ -96,8 +129,8 @@ dd { margin: 0; }
 #lookup { width: 100%; }
 #lookup-result .tiles { min-height: 0; }
 
-/* Filters: one row (Kind | Resource | Length), Stats on its own full-width row */
-.filter-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr) minmax(0, 1fr); }
+/* Filters: one row (Kind | Resource | Length | Cursed), Stats on its own full-width row */
+.filter-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 0.8fr); }
 .filter-group { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0.4rem; padding: 0.6rem 0.75rem 0.75rem; border-left: 1px solid var(--panel-alt); }
 .filter-group:first-child { border-left: 0; }
 .filter-group legend { float: left; width: 100%; margin-bottom: 0.2rem; }
@@ -136,12 +169,12 @@ dd { overflow-wrap: anywhere; }
 @media (max-width: 1023px) {
   .top-grid { grid-template-columns: minmax(0, 1fr); }
 
-  /* Filters: Kind on its own row, Resource | Length below, Stats full width */
+  /* Filters: Kind on its own row, Resource | Length below, Cursed and Stats full width */
   .filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #kinds { grid-column: 1 / -1; }
+  #kinds, #cursed { grid-column: 1 / -1; }
   .filter-group { border-top: 1px solid var(--panel-alt); }
   #kinds { border-top: 0; }
-  #resources { border-left: 0; }
+  #resources, #cursed { border-left: 0; }
 
   /* Result rows as cards: word + kind / Len Budget Points / stat cells */
   table, tbody { display: block; }
@@ -149,7 +182,7 @@ dd { overflow-wrap: anywhere; }
   #results tr {
     /* Kind column sized to its text; the word gets the rest and may wrap (very long words on small phones). */
     display: grid; grid-template-columns: auto auto minmax(0, 1fr) max-content;
-    grid-template-areas: 'word word word kind' 'len budget points .' 'stats stats stats stats';
+    grid-template-areas: 'word word word kind' 'len budget points use' 'stats stats stats stats';
     column-gap: 1.25rem; row-gap: 0.3rem;
     padding: 0.6rem 0.25rem; border-bottom: 1px solid var(--rule);
   }
@@ -160,6 +193,7 @@ dd { overflow-wrap: anywhere; }
   #results td.budget { grid-area: budget; }
   #results td.points { grid-area: points; }
   #results td.stats { grid-area: stats; min-width: 0; }
+  #results td.use { grid-area: use; }
   #results td.num { text-align: left; }
   #results td.num::before {
     content: attr(data-label); margin-right: 0.3rem;
@@ -184,7 +218,7 @@ dd { overflow-wrap: anywhere; }
   /* Phones: kind on its own line so word, kind and the numbers never compete for width */
   #results tr {
     grid-template-columns: auto auto minmax(0, 1fr);
-    grid-template-areas: 'word word word' 'kind kind kind' 'len budget points' 'stats stats stats';
+    grid-template-areas: 'word word word' 'kind kind use' 'len budget points' 'stats stats stats';
     column-gap: 1rem;
   }
   #results td.kind { text-align: left; }

@@ -15,13 +15,19 @@
 
       <div class="top-grid">
         <section class="panel" aria-labelledby="rack-heading">
-          <div class="card-head"><h2 id="rack-heading">Rack</h2></div>
+          <div class="card-head"><h2 id="rack-heading" tabindex="-1">Rack</h2></div>
           <div class="row">
             <label class="field grow">Rack letters <input id="rack" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. aabtre" /></label>
             <label class="field grow">Pattern <input id="pattern" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. *ing" /></label>
           </div>
           <p id="pattern-help" class="help"></p>
           <div id="rack-tiles" class="tiles empty" role="group" aria-label="Rack tiles"></div>
+          <div id="used-word" class="used-word" aria-live="polite"></div>
+          <details id="clear-rack" class="clear-rack">
+            <summary class="pill-button">Clear the rack</summary>
+            <p id="clear-status" class="visually-hidden" aria-live="polite"></p>
+            <div id="clear-result"></div>
+          </details>
         </section>
 
         <section class="panel" aria-labelledby="lookup-heading">
@@ -35,7 +41,13 @@
         <div class="card-head"><h2 id="filter-heading">Filters</h2></div>
         <div class="filter-grid">
           <fieldset id="kinds" class="filter-group"><legend>Kind</legend></fieldset>
-          <fieldset id="resources" class="filter-group"><legend>Harvester resource</legend></fieldset>
+          <fieldset id="resources" class="filter-group">
+            <legend>Harvester resource</legend>
+            <div class="match-mode" role="radiogroup" aria-label="Match resources">
+              <label class="chip" title="Words with at least one of the selected"><input type="radio" name="resource-match" value="any" checked />Any</label>
+              <label class="chip" title="Words with every one of the selected"><input type="radio" name="resource-match" value="all" />All</label>
+            </div>
+          </fieldset>
           <fieldset class="filter-group">
             <legend>Length</legend>
             <div class="length-range">
@@ -45,20 +57,36 @@
               <span class="help">letters</span>
             </div>
           </fieldset>
-          <fieldset id="stats" class="filter-group"><legend>Special / stat (any of)</legend></fieldset>
+          <fieldset id="cursed" class="filter-group">
+            <legend>Cursed</legend>
+            <label class="chip"><input id="cursed-only" type="checkbox" /><span class="square cursed-square" aria-hidden="true"></span>Cursed only</label>
+          </fieldset>
+          <fieldset id="stats" class="filter-group">
+            <legend>Special / stat</legend>
+            <div class="match-mode" role="radiogroup" aria-label="Match stats">
+              <label class="chip" title="Words with at least one of the selected"><input type="radio" name="stat-match" value="any" checked />Any</label>
+              <label class="chip" title="Words with every one of the selected"><input type="radio" name="stat-match" value="all" />All</label>
+            </div>
+          </fieldset>
         </div>
       </section>
 
       <section class="panel" aria-labelledby="results-heading">
         <div class="card-head"><h2 id="results-heading">Words</h2></div>
         <p id="error" class="error" role="alert"></p>
-        <p id="count" class="count"></p>
+        <div class="results-bar">
+          <p id="count" class="count"></p>
+          <label class="sort">Sort by
+            <select id="sort-by"><option value="length" selected>Longest word</option><option value="points">Most points</option></select>
+          </label>
+        </div>
         <div class="table-scroll">
         <table role="table" aria-labelledby="results-heading">
-          <thead role="rowgroup"><tr role="row"><th role="columnheader">Word</th><th role="columnheader">Kind</th><th role="columnheader" class="num">Len</th><th role="columnheader" class="num">Budget</th><th role="columnheader" class="num">Points</th><th role="columnheader">Stats</th></tr></thead>
+          <thead role="rowgroup"><tr role="row"><th role="columnheader">Word</th><th role="columnheader">Kind</th><th role="columnheader" class="num">Len</th><th role="columnheader" class="num">Budget</th><th role="columnheader" class="num">Points</th><th role="columnheader">Stats</th><th role="columnheader"><span class="visually-hidden">Use</span></th></tr></thead>
           <tbody id="results" role="rowgroup"></tbody>
         </table>
         </div>
+        <button id="show-more" class="pill-button show-more" type="button" hidden>Show more</button>
       </section>
     </main>
     <script type="module" src="/src/main.ts"></script>

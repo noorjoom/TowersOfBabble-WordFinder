@@ -102,5 +102,7 @@ export function statCells(unit: Unit, decimals: number): StatCell[] {
         { label: 'NEEDS', name: 'inputs', value: unit.inputs.map((i) => `${i.amount} ${i.resource}`).join(RESOURCE_SEPARATOR), group: 'base' },
         { label: 'EVERY', name: 'seconds per output', value: `${n(unit.productionInterval)}s`, group: 'base' },
       ];
+    case 'UNKNOWN':
+      return [];
   }
 }

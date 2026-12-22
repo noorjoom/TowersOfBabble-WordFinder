@@ -18,6 +18,16 @@ describe('buildDictionary', () => {
     expect(dict.get('cat')?.isCursed).toBe(false);
   });
 
+  test('adds cursed words that have no unit, with points but unknown kind', () => {
+    const withExtra = buildDictionary(units, { blacklist: new Set(['slur']), cursed: new Set(['damn', 'yeet', 'slur']) });
+    expect(withExtra.get('yeet')).toMatchObject({
+      word: 'yeet', isCursed: true, isPlayable: true, unit: { kind: 'UNKNOWN', scrabble: 7 },
+    });
+    expect(withExtra.get('damn')?.unit.kind).toBe('TOWER');
+    expect(withExtra.get('slur')).toBeUndefined();
+    expect(withExtra.size).toBe(dict.size + 1);
+  });
+
   test('marks words shorter than 3 letters as not playable', () => {
     expect(dict.get('to')?.isPlayable).toBe(false);
     expect(dict.get('cat')?.isPlayable).toBe(true);

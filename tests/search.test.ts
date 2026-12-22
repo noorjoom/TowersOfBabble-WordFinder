@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { buildDictionary } from '../src/data/dictionary';
 import { parseUnitsFile } from '../src/data/parse';
 import { availableStats, search } from '../src/search/search';
-import { SAMPLE_UNITS, unitsFile } from './fixtures';
+import { SAMPLE_UNITS, tower, unitsFile } from './fixtures';
 
 const dict = buildDictionary(parseUnitsFile(unitsFile(SAMPLE_UNITS)), {
   blacklist: new Set(['slur']),
@@ -63,6 +63,37 @@ describe('search', () => {
     expect(words({ stats: ['splash'] })).toEqual(['cat']);
     expect(words({ stats: ['slow', 'harvest_aura'] })).toEqual(['acting', 'ore']);
     expect(words({ stats: ['armor'] })).toEqual(['cute']);
+  });
+
+  test('resourceMatch "all" needs every chosen resource', () => {
+    expect(words({ resources: ['ore', 'crystal'], resourceMatch: 'all' })).toEqual(['ore']);
+    expect(words({ resources: ['wood', 'ore'], resourceMatch: 'all' })).toEqual([]);
+  });
+
+  test('statMatch "all" needs every chosen stat, "any" needs one', () => {
+    const twoStats = buildDictionary(parseUnitsFile(unitsFile([
+      tower('both', { specials: [{ name: 'slow', value: 1 }, { name: 'stun', value: 1 }] }),
+      tower('slowish', { specials: [{ name: 'slow', value: 1 }] }),
+    ])), { blacklist: new Set(), cursed: new Set() });
+    const find = (statMatch: 'any' | 'all') =>
+      search(twoStats, { stats: ['slow', 'stun'], statMatch }).map((e) => e.word);
+    expect(find('all')).toEqual(['both']);
+    expect(find('any')).toEqual(['slowish', 'both']);
+  });
+
+  test('match mode without any chosen value filters nothing', () => {
+    expect(words({ rack: 'tca', statMatch: 'all', resourceMatch: 'all' })).toEqual(['act', 'cat']);
+  });
+
+  test('cursedOnly returns only cursed words', () => {
+    expect(words({ cursedOnly: true })).toEqual(['damn']);
+    expect(words({ cursedOnly: true, rack: 'cat' })).toEqual([]);
+  });
+
+  test('sortBy points puts most points first, then longest, then A-Z', () => {
+    // axe/ore 4 points, cute/acting 2, towers 5
+    expect(words({ sortBy: 'points' })).toEqual(
+      ['casting', 'damn', 'tact', 'act', 'cat', 'axe', 'ore', 'acting', 'cute']);
   });
 
   test('empty filter lists mean no filter', () => {

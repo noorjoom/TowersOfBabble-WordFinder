@@ -28,3 +28,11 @@ export function canBuildFrom(wordCounts: Uint8Array, rackCounts: Uint8Array): bo
   }
   return true;
 }
+
+/** Takes the word's letters out of the rack, keeping the remaining letters in order. */
+export function removeWord(rackInput: string, word: string): string {
+  return [...word].reduce((rest, letter) => {
+    if (!rest.includes(letter)) throw new Error(`The rack does not have the letters for "${word}".`);
+    return rest.replace(letter, '');
+  }, parseRack(rackInput));
+}

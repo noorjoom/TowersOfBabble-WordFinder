@@ -6,18 +6,20 @@
  * - CURSED_COLOR: "CURSED WORD" text color
  * - UI colors: accent orange and ink used across the game's HUD text
  */
-import type { Kind, Resource } from '../data/types';
+import type { Resource, Unit } from '../data/types';
 
 export const ACCENT_ORANGE = '#FF8E12';
 export const INK = '#526A93';
 export const CURSED_COLOR = '#B04FE0';
 
-export const KIND_COLORS: Readonly<Record<Kind, string>> = {
+export const KIND_COLORS: Readonly<Record<Unit['kind'], string>> = {
   TOWER: '#FF9711',
   HARVESTER: '#B3D21A',
   FACTORY: '#5A8CE6',
   MODIFIER_QUALITY: '#E858A8',
   MODIFIER_ACTION: '#E858A8',
+  /** Not a game color: neutral grey for words without game data. */
+  UNKNOWN: '#6F7580',
 };
 
 export const RESOURCE_COLORS: Readonly<Record<Resource, string>> = {
