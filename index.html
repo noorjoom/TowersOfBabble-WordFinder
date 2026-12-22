@@ -35,7 +35,13 @@
         <div class="card-head"><h2 id="filter-heading">Filters</h2></div>
         <div class="filter-grid">
           <fieldset id="kinds" class="filter-group"><legend>Kind</legend></fieldset>
-          <fieldset id="resources" class="filter-group"><legend>Harvester resource</legend></fieldset>
+          <fieldset id="resources" class="filter-group">
+            <legend>Harvester resource</legend>
+            <div class="match-mode" role="radiogroup" aria-label="Match resources">
+              <label class="chip" title="Words with at least one of the selected"><input type="radio" name="resource-match" value="any" checked />Any</label>
+              <label class="chip" title="Words with every one of the selected"><input type="radio" name="resource-match" value="all" />All</label>
+            </div>
+          </fieldset>
           <fieldset class="filter-group">
             <legend>Length</legend>
             <div class="length-range">
@@ -45,20 +51,36 @@
               <span class="help">letters</span>
             </div>
           </fieldset>
-          <fieldset id="stats" class="filter-group"><legend>Special / stat (any of)</legend></fieldset>
+          <fieldset id="cursed" class="filter-group">
+            <legend>Cursed</legend>
+            <label class="chip"><input id="cursed-only" type="checkbox" /><span class="square cursed-square" aria-hidden="true"></span>Cursed only</label>
+          </fieldset>
+          <fieldset id="stats" class="filter-group">
+            <legend>Special / stat</legend>
+            <div class="match-mode" role="radiogroup" aria-label="Match stats">
+              <label class="chip" title="Words with at least one of the selected"><input type="radio" name="stat-match" value="any" checked />Any</label>
+              <label class="chip" title="Words with every one of the selected"><input type="radio" name="stat-match" value="all" />All</label>
+            </div>
+          </fieldset>
         </div>
       </section>
 
       <section class="panel" aria-labelledby="results-heading">
         <div class="card-head"><h2 id="results-heading">Words</h2></div>
         <p id="error" class="error" role="alert"></p>
-        <p id="count" class="count"></p>
+        <div class="results-bar">
+          <p id="count" class="count"></p>
+          <label class="sort">Sort by
+            <select id="sort-by"><option value="length" selected>Longest word</option><option value="points">Most points</option></select>
+          </label>
+        </div>
         <div class="table-scroll">
         <table role="table" aria-labelledby="results-heading">
           <thead role="rowgroup"><tr role="row"><th role="columnheader">Word</th><th role="columnheader">Kind</th><th role="columnheader" class="num">Len</th><th role="columnheader" class="num">Budget</th><th role="columnheader" class="num">Points</th><th role="columnheader">Stats</th></tr></thead>
           <tbody id="results" role="rowgroup"></tbody>
         </table>
         </div>
+        <button id="show-more" class="show-more" type="button" hidden>Show more</button>
       </section>
     </main>
     <script type="module" src="/src/main.ts"></script>

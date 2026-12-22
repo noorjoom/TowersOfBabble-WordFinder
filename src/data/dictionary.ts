@@ -1,8 +1,9 @@
+import { wordValue } from '../format/letterValues';
 import { countLetters } from '../search/rack';
 import { MIN_PLAYABLE_LENGTH, type Unit, type WordEntry } from './types';
 
 export interface Dictionary {
-  /** All entries in units.json order, blacklisted words removed. */
+  /** All entries in units.json order, then cursed words without a unit. Blacklisted words removed. */
   readonly entries: readonly WordEntry[];
   readonly size: number;
   get(word: string): WordEntry | undefined;
@@ -15,9 +16,17 @@ export interface WordLists {
   readonly cursed: ReadonlySet<string>;
 }
 
+/** cursed_words.txt holds words that units.json lacks; they are kept with only their points known. */
+function cursedWithoutUnit(units: readonly Unit[], cursed: ReadonlySet<string>): Unit[] {
+  const known = new Set(units.map((unit) => unit.word));
+  return [...cursed]
+    .filter((word) => !known.has(word))
+    .map((word) => ({ kind: 'UNKNOWN', word, scrabble: wordValue(word) }));
+}
+
 export function buildDictionary(units: readonly Unit[], lists: WordLists): Dictionary {
   const entries: readonly WordEntry[] = Object.freeze(
-    units
+    [...units, ...cursedWithoutUnit(units, lists.cursed)]
       .filter((unit) => !lists.blacklist.has(unit.word))
       .map((unit) => Object.freeze({
         word: unit.word,

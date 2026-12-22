@@ -74,7 +74,14 @@ export interface FactoryUnit extends UnitBase {
   readonly inputs: readonly ResourceInput[];
 }
 
-export type Unit = TowerUnit | HarvesterUnit | ModifierUnit | FactoryUnit;
+/** A cursed word the game lists without any unit data: only its points are known. */
+export interface UnknownUnit {
+  readonly kind: 'UNKNOWN';
+  readonly word: string;
+  readonly scrabble: number;
+}
+
+export type Unit = TowerUnit | HarvesterUnit | ModifierUnit | FactoryUnit | UnknownUnit;
 
 export interface Definition {
   readonly partOfSpeech: string;

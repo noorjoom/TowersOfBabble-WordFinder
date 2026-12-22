@@ -1,5 +1,5 @@
 /** DOM rendering for the HUD UI. Uses textContent only (no innerHTML) so data is never parsed as HTML. */
-import type { Kind, Resource, WordEntry } from '../data/types';
+import type { Resource, Unit, WordEntry } from '../data/types';
 import { KIND_LABELS } from '../format/describeUnit';
 import { statCells, type StatCell } from '../format/statCells';
 import { letterValue } from '../format/letterValues';
@@ -8,9 +8,6 @@ import { KIND_COLORS, RESOURCE_COLORS, statColor } from '../theme/palette';
 
 /** More tiles than this are not drawn (a pasted wall of text would otherwise create thousands of nodes). */
 export const MAX_TILES = 30;
-
-/** Rendering 195k rows would freeze the page; show the top results and the total count. */
-export const MAX_RENDERED_RESULTS = 500;
 
 export type DefinitionsState = 'loading' | 'loaded' | 'failed';
 
@@ -43,7 +40,7 @@ export function colorSquare(color: string, title: string): HTMLSpanElement {
   return square;
 }
 
-function kindLabel(kind: Kind): HTMLSpanElement {
+function kindLabel(kind: Unit['kind']): HTMLSpanElement {
   const label = el('span', KIND_LABELS[kind], 'kind-label');
   label.style.color = KIND_COLORS[kind];
   return label;
@@ -93,6 +90,14 @@ function statCellsNode(entry: WordEntry, decimals: number): HTMLDivElement {
   return grid;
 }
 
+const UNKNOWN_BUDGET = '–';
+
+const budgetText = (unit: Unit): string => (unit.kind === 'UNKNOWN' ? UNKNOWN_BUDGET : String(unit.budget));
+
+function statsNode(entry: WordEntry, decimals: number): HTMLElement {
+  return entry.unit.kind === 'UNKNOWN' ? el('span', 'Not in the game data', 'help') : statCellsNode(entry, decimals);
+}
+
 function wordNodes(entry: WordEntry): Node[] {
   const word = el('span', entry.word, entry.isCursed ? 'w cursed-word' : 'w');
   const nodes: Node[] = [word, colorSquare(KIND_COLORS[entry.unit.kind], KIND_LABELS[entry.unit.kind])];
@@ -113,7 +118,7 @@ function labelled(td: HTMLTableCellElement, label: string): HTMLTableCellElement
   return td;
 }
 
-function resultRow(e: WordEntry): HTMLTableRowElement {
+export function resultRow(e: WordEntry): HTMLTableRowElement {
   // Explicit roles keep table semantics when narrow screens restyle rows as cards.
   const row = el('tr');
   row.setAttribute('role', 'row');
@@ -121,24 +126,11 @@ function resultRow(e: WordEntry): HTMLTableRowElement {
     cell('word', ...wordNodes(e)),
     cell('kind', kindLabel(e.unit.kind)),
     labelled(cell('num len', String(e.word.length)), 'Len'),
-    labelled(cell('num budget', String(e.unit.budget)), 'Budget'),
+    labelled(cell('num budget', budgetText(e.unit)), 'Budget'),
     labelled(cell('num points', String(e.unit.scrabble)), 'Points'),
-    cell('stats', statCellsNode(e, TABLE_DECIMALS)),
+    cell('stats', statsNode(e, TABLE_DECIMALS)),
   );
   return row;
-}
-
-export function renderResults(results: readonly WordEntry[], body: HTMLElement, count: HTMLElement): void {
-  const shown = results.slice(0, MAX_RENDERED_RESULTS);
-  body.replaceChildren(...shown.map(resultRow));
-  count.textContent = results.length > shown.length
-    ? `${results.length.toLocaleString()} words found (showing the first ${shown.length})`
-    : `${results.length.toLocaleString()} words found`;
-}
-
-export function clearResults(body: HTMLElement, count: HTMLElement): void {
-  body.replaceChildren();
-  count.textContent = '';
 }
 
 function tile(letter: string): HTMLDivElement {
@@ -170,8 +162,8 @@ export function renderLookup(result: LookupResult | undefined, target: HTMLEleme
   add('Word', el('span', entry.word, entry.isCursed ? 'cursed-word' : ''));
   add('Kind', kindLabel(entry.unit.kind), ...(entry.isCursed ? [el('span', 'cursed', 'badge cursed-word')] : []));
   add('Playable', entry.isPlayable ? 'yes' : 'no – shorter than 3 letters');
-  add('Budget / Points', `${entry.unit.budget} / ${entry.unit.scrabble}`);
-  add('Stats', statCellsNode(entry, LOOKUP_DECIMALS));
+  add('Budget / Points', `${budgetText(entry.unit)} / ${entry.unit.scrabble}`);
+  add('Stats', statsNode(entry, LOOKUP_DECIMALS));
   add('Definition', definition ? `(${definition.partOfSpeech}) ${definition.text}` : MISSING_DEFINITION_TEXT[definitionsState]);
   target.replaceChildren(tiles, list);
 }

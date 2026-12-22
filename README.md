@@ -2,10 +2,10 @@
 A local tool which helps you find words to play in Towers of Babble. [https://store.steampowered.com/app/4984400/Towers_of_Babble/]
 
 # ToDos
-[] Show cursed words
-[] Filter by longest word, most points
-[] Show all results (I think currently only shows first 500) 
-[] Clicking 2+ Filters shows either 1st option or 2nd option or (1st option and 2nd opiton) - There should be a way to determine which one you want. Either OR or AND.
+[x] Show cursed words
+[x] Filter by longest word, most points
+[x] Show all results (I think currently only shows first 500) 
+[x] Clicking 2+ Filters shows either 1st option or 2nd option or (1st option and 2nd opiton) - There should be a way to determine which one you want. Either OR or AND.
 
 
 For the future(After ToDos)

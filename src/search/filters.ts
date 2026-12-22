@@ -4,6 +4,12 @@ import { canBuildFrom, countLetters, parseRack } from './rack';
 
 export type EntryFilter = (entry: WordEntry) => boolean;
 
+/** Whether a word needs at least one of the chosen values, or every one of them. */
+export type MatchMode = 'any' | 'all';
+
+const matchesChosen = <T>(chosen: readonly T[], actual: readonly T[], mode: MatchMode): boolean =>
+  mode === 'all' ? chosen.every((c) => actual.includes(c)) : chosen.some((c) => actual.includes(c));
+
 /** Names of the special abilities (buildings) or stat deltas (modifiers) a unit has. */
 export function statNamesOf(unit: Unit): readonly string[] {
   switch (unit.kind) {
@@ -14,6 +20,7 @@ export function statNamesOf(unit: Unit): readonly string[] {
     case 'MODIFIER_ACTION':
       return unit.deltas.map((d) => d.stat);
     case 'FACTORY':
+    case 'UNKNOWN':
       return [];
   }
 }
@@ -39,20 +46,22 @@ export function patternFilter(patternInput: string): EntryFilter | undefined {
 
 export function kindFilter(kinds: readonly Kind[]): EntryFilter | undefined {
   if (kinds.length === 0) return undefined;
-  const wanted = new Set(kinds);
+  const wanted = new Set<Unit['kind']>(kinds);
   return (e) => wanted.has(e.unit.kind);
 }
 
-/** Harvesters gathering any of the given resources. Non-harvesters never match. */
-export function resourceFilter(resources: readonly Resource[]): EntryFilter | undefined {
+/** Harvesters gathering any / all of the given resources. Non-harvesters never match. */
+export function resourceFilter(resources: readonly Resource[], mode: MatchMode = 'any'): EntryFilter | undefined {
   if (resources.length === 0) return undefined;
-  const wanted = new Set(resources);
-  return (e) => e.unit.kind === 'HARVESTER' && e.unit.harvestResources.some((r) => wanted.has(r));
+  return (e) => e.unit.kind === 'HARVESTER' && matchesChosen(resources, e.unit.harvestResources, mode);
 }
 
-/** Entries having any of the given specials / delta stats. */
-export function statFilter(stats: readonly string[]): EntryFilter | undefined {
+/** Entries having any / all of the given specials / delta stats. */
+export function statFilter(stats: readonly string[], mode: MatchMode = 'any'): EntryFilter | undefined {
   if (stats.length === 0) return undefined;
-  const wanted = new Set(stats);
-  return (e) => statNamesOf(e.unit).some((s) => wanted.has(s));
+  return (e) => matchesChosen(stats, statNamesOf(e.unit), mode);
+}
+
+export function cursedFilter(cursedOnly: boolean): EntryFilter | undefined {
+  return cursedOnly ? (e) => e.isCursed : undefined;
 }

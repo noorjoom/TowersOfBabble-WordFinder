@@ -3,13 +3,15 @@ import type { Dictionary } from './data/dictionary';
 import { fetchDefinitions, fetchDictionary } from './data/fetchGameData';
 import { KINDS, RESOURCES, type Definition, type Kind, type Resource } from './data/types';
 import { KIND_LABELS } from './format/describeUnit';
+import type { MatchMode } from './search/filters';
 import { lookupWord } from './search/lookup';
 import { PATTERN_HELP } from './search/pattern';
-import { availableStats, search, type SearchQuery } from './search/search';
+import { availableStats, search, type SearchQuery, type SortBy } from './search/search';
 import { ACCENT_ORANGE, CURSED_COLOR, INK, KIND_COLORS, RESOURCE_COLORS, statColor } from './theme/palette';
 import {
-  byId, clearResults, colorSquare, el, renderLookup, renderResults, renderTiles, type DefinitionsState,
+  byId, colorSquare, el, renderLookup, renderTiles, type DefinitionsState,
 } from './ui/render';
+import { createResultsView, type ResultsView } from './ui/resultsView';
 
 const DATA_BASE_URL = import.meta.env.BASE_URL;
 const INPUT_DEBOUNCE_MS = 150;
@@ -39,8 +41,12 @@ function applyPalette(): void {
   root.setProperty('--cursed', CURSED_COLOR);
 }
 
+/** Values of the ticked chips. Checkboxes only: a group may also hold its Any / All radios. */
 const checkedValues = (container: HTMLElement): string[] =>
-  [...container.querySelectorAll<HTMLInputElement>('input:checked')].map((b) => b.value);
+  [...container.querySelectorAll<HTMLInputElement>('input[type="checkbox"]:checked')].map((b) => b.value);
+
+const matchMode = (container: HTMLElement): MatchMode =>
+  container.querySelector('input[type="radio"][value="all"]:checked') ? 'all' : 'any';
 
 const optionalNumber = (input: HTMLInputElement): number | undefined =>
   input.value.trim() === '' ? undefined : Number(input.value);
@@ -51,19 +57,23 @@ function readQuery(): SearchQuery {
     pattern: byId<HTMLInputElement>('pattern').value,
     kinds: checkedValues(byId('kinds')) as Kind[],
     resources: checkedValues(byId('resources')) as Resource[],
+    resourceMatch: matchMode(byId('resources')),
     stats: checkedValues(byId('stats')),
+    statMatch: matchMode(byId('stats')),
+    cursedOnly: byId<HTMLInputElement>('cursed-only').checked,
+    sortBy: byId<HTMLSelectElement>('sort-by').value as SortBy,
     minLength: optionalNumber(byId('min-length')),
     maxLength: optionalNumber(byId('max-length')),
   };
 }
 
-function runSearch(dict: Dictionary): void {
+function runSearch(dict: Dictionary, results: ResultsView): void {
   const error = byId('error');
   try {
-    renderResults(search(dict, readQuery()), byId('results'), byId('count'));
+    results.show(search(dict, readQuery()));
     error.textContent = '';
   } catch (e) {
-    clearResults(byId('results'), byId('count'));
+    results.clear();
     error.textContent = e instanceof Error ? e.message : String(e);
   }
 }
@@ -89,10 +99,11 @@ function setUpControls(dict: Dictionary): void {
   const rack = byId<HTMLInputElement>('rack');
   rack.addEventListener('input', () => renderTiles(rack.value, byId('rack-tiles')));
   addChips(byId('stats'), availableStats(dict), (s) => s.replaceAll('_', ' '), statColor);
-  const onSearchChange = debounce(() => runSearch(dict));
-  for (const id of ['rack', 'pattern', 'min-length', 'max-length', 'kinds', 'resources', 'stats']) {
+  const results = createResultsView(byId('results'), byId('count'), byId('show-more'));
+  const onSearchChange = debounce(() => runSearch(dict, results));
+  for (const id of ['rack', 'pattern', 'min-length', 'max-length', 'kinds', 'resources', 'stats', 'cursed-only', 'sort-by']) {
+    // Not "change": it also fires when a text field loses focus, which would reset the loaded rows.
     byId(id).addEventListener('input', onSearchChange);
-    byId(id).addEventListener('change', onSearchChange);
   }
   byId('lookup').addEventListener('input', debounce(() => runLookup(dict)));
 }

@@ -26,10 +26,10 @@ beforeAll(() => {
 });
 
 describe('real game data', () => {
-  test('loads every unit except blacklisted ones', () => {
+  test('loads every unit except blacklisted ones, plus cursed words without a unit', () => {
     // blacklist.txt has 449 lines; 2 are duplicates, 134 unique words appear in units.json.
     expect(blacklistInUnits).toBe(134);
-    expect(dict.size).toBe(195_492 - 134);
+    expect(dict.size).toBe(195_492 - 134 + 49);
   });
 
   test('loads all definitions', () => {
@@ -51,6 +51,20 @@ describe('real game data', () => {
       expect(e.word.length).toBeGreaterThanOrEqual(3);
       expect([...e.word].every((c) => 'retains'.includes(c))).toBe(true);
     }
+  });
+
+  test('cursedOnly lists every cursed word, including those without game stats', () => {
+    // cursed_words.txt has 83 unique words; 49 of them are not in units.json.
+    const results = search(dict, { cursedOnly: true });
+    expect(results.length).toBe(83);
+    expect(results.filter((e) => e.unit.kind === 'UNKNOWN').length).toBe(49);
+    expect(results.every((e) => e.isCursed)).toBe(true);
+  });
+
+  test('sorting by points can rank a shorter word first', () => {
+    const rack = 'ahvrstedmnoc';
+    expect(search(dict, { rack })[0]!.word).toBe('anchorets');
+    expect(search(dict, { rack, sortBy: 'points' })[0]!.unit.scrabble).toBe(19);
   });
 
   test('lookup returns a definition for a common word', () => {
