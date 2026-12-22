@@ -1,6 +1,6 @@
 /** Results list that draws rows in batches: all 195k words at once would freeze the page. */
 import type { WordEntry } from '../data/types';
-import { resultRow } from './render';
+import { resultRow, type UseWord } from './render';
 
 export const RESULTS_BATCH_SIZE = 500;
 /** Start loading the next batch this far before the button scrolls into view. */
@@ -8,7 +8,7 @@ const PRELOAD_MARGIN = '600px';
 
 export interface ResultsView {
   /** Replaces the list with the first batch of `results`. */
-  show(results: readonly WordEntry[]): void;
+  show(results: readonly WordEntry[], useWord?: UseWord): void;
   clear(): void;
 }
 
@@ -21,10 +21,11 @@ function countText(total: number, shown: number): string {
 export function createResultsView(body: HTMLElement, count: HTMLElement, moreButton: HTMLButtonElement): ResultsView {
   let results: readonly WordEntry[] = [];
   let shown = 0;
+  let useWord: UseWord | undefined;
 
   const showMore = (): void => {
     const batch = results.slice(shown, shown + RESULTS_BATCH_SIZE);
-    body.append(...batch.map(resultRow));
+    body.append(...batch.map((entry) => resultRow(entry, useWord)));
     shown += batch.length;
     count.textContent = countText(results.length, shown);
     moreButton.hidden = shown >= results.length;
@@ -48,8 +49,9 @@ export function createResultsView(body: HTMLElement, count: HTMLElement, moreBut
   }, { rootMargin: PRELOAD_MARGIN }).observe(moreButton);
 
   return {
-    show(newResults) {
+    show(newResults, newUseWord) {
       results = newResults;
+      useWord = newUseWord;
       shown = 0;
       body.replaceChildren();
       showMore();

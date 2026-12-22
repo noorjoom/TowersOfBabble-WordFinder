@@ -6,6 +6,7 @@ import { buildDictionary, type Dictionary } from '../src/data/dictionary';
 import { parseDefinitionsFile, parseUnitsFile, parseWordList } from '../src/data/parse';
 import type { Definition } from '../src/data/types';
 import { lookupWord } from '../src/search/lookup';
+import { clearRack } from '../src/search/clearRack';
 import { search } from '../src/search/search';
 import { wordValue } from '../src/format/letterValues';
 
@@ -59,6 +60,13 @@ describe('real game data', () => {
     expect(results.length).toBe(83);
     expect(results.filter((e) => e.unit.kind === 'UNKNOWN').length).toBe(49);
     expect(results.every((e) => e.isCursed)).toBe(true);
+  });
+
+  test('clears a 12-letter rack completely', () => {
+    const [best] = clearRack(dict, 'ahvrstedmnoc');
+    expect(best!.leftover).toBe('');
+    expect(best!.words.map((e) => e.word).join('')).toHaveLength(12);
+    expect(best!.words).toHaveLength(2);
   });
 
   test('sorting by points can rank a shorter word first', () => {

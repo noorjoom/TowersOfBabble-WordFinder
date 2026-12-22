@@ -98,11 +98,21 @@ function statsNode(entry: WordEntry, decimals: number): HTMLElement {
   return entry.unit.kind === 'UNKNOWN' ? el('span', 'Not in the game data', 'help') : statCellsNode(entry, decimals);
 }
 
-function wordNodes(entry: WordEntry): Node[] {
+export function wordNodes(entry: WordEntry): Node[] {
   const word = el('span', entry.word, entry.isCursed ? 'w cursed-word' : 'w');
   const nodes: Node[] = [word, colorSquare(KIND_COLORS[entry.unit.kind], KIND_LABELS[entry.unit.kind])];
   if (entry.isCursed) nodes.push(el('span', 'cursed', 'badge cursed-word'));
   return nodes;
+}
+
+export type UseWord = (entry: WordEntry) => void;
+
+export function useWordButton(entry: WordEntry, useWord: UseWord): HTMLButtonElement {
+  const button = el('button', 'Use this word', 'pill-button');
+  button.type = 'button';
+  button.setAttribute('aria-label', `Use this word: ${entry.word}`);
+  button.addEventListener('click', () => useWord(entry));
+  return button;
 }
 
 function cell(className: string, ...children: (Node | string)[]): HTMLTableCellElement {
@@ -118,7 +128,8 @@ function labelled(td: HTMLTableCellElement, label: string): HTMLTableCellElement
   return td;
 }
 
-export function resultRow(e: WordEntry): HTMLTableRowElement {
+/** `useWord` adds the "Use this word" button; leave it out when there is no rack to take letters from. */
+export function resultRow(e: WordEntry, useWord?: UseWord): HTMLTableRowElement {
   // Explicit roles keep table semantics when narrow screens restyle rows as cards.
   const row = el('tr');
   row.setAttribute('role', 'row');
@@ -129,6 +140,7 @@ export function resultRow(e: WordEntry): HTMLTableRowElement {
     labelled(cell('num budget', budgetText(e.unit)), 'Budget'),
     labelled(cell('num points', String(e.unit.scrabble)), 'Points'),
     cell('stats', statsNode(e, TABLE_DECIMALS)),
+    cell('use', ...(useWord ? [useWordButton(e, useWord)] : [])),
   );
   return row;
 }

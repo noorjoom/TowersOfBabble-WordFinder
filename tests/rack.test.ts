@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { canBuildFrom, countLetters, parseRack } from '../src/search/rack';
+import { canBuildFrom, countLetters, parseRack, removeWord } from '../src/search/rack';
 
 describe('parseRack', () => {
   test('lowercases and ignores spaces and commas', () => {
@@ -29,5 +29,16 @@ describe('canBuildFrom', () => {
 
   test('rejects words needing letters not held', () => {
     expect(canBuildFrom(countLetters('dog'), rack)).toBe(false);
+  });
+});
+
+describe('removeWord', () => {
+  test('removes each letter of the word once and keeps the rest in order', () => {
+    expect(removeWord('aabtre', 'bat')).toBe('are');
+    expect(removeWord('B, a t', 'bat')).toBe('');
+  });
+
+  test('throws when the rack lacks a letter', () => {
+    expect(() => removeWord('bat', 'tatt')).toThrow(/tatt/);
   });
 });

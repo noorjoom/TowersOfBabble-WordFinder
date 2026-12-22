@@ -15,13 +15,19 @@
 
       <div class="top-grid">
         <section class="panel" aria-labelledby="rack-heading">
-          <div class="card-head"><h2 id="rack-heading">Rack</h2></div>
+          <div class="card-head"><h2 id="rack-heading" tabindex="-1">Rack</h2></div>
           <div class="row">
             <label class="field grow">Rack letters <input id="rack" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. aabtre" /></label>
             <label class="field grow">Pattern <input id="pattern" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. *ing" /></label>
           </div>
           <p id="pattern-help" class="help"></p>
           <div id="rack-tiles" class="tiles empty" role="group" aria-label="Rack tiles"></div>
+          <div id="used-word" class="used-word" aria-live="polite"></div>
+          <details id="clear-rack" class="clear-rack">
+            <summary class="pill-button">Clear the rack</summary>
+            <p id="clear-status" class="visually-hidden" aria-live="polite"></p>
+            <div id="clear-result"></div>
+          </details>
         </section>
 
         <section class="panel" aria-labelledby="lookup-heading">
@@ -76,11 +82,11 @@
         </div>
         <div class="table-scroll">
         <table role="table" aria-labelledby="results-heading">
-          <thead role="rowgroup"><tr role="row"><th role="columnheader">Word</th><th role="columnheader">Kind</th><th role="columnheader" class="num">Len</th><th role="columnheader" class="num">Budget</th><th role="columnheader" class="num">Points</th><th role="columnheader">Stats</th></tr></thead>
+          <thead role="rowgroup"><tr role="row"><th role="columnheader">Word</th><th role="columnheader">Kind</th><th role="columnheader" class="num">Len</th><th role="columnheader" class="num">Budget</th><th role="columnheader" class="num">Points</th><th role="columnheader">Stats</th><th role="columnheader"><span class="visually-hidden">Use</span></th></tr></thead>
           <tbody id="results" role="rowgroup"></tbody>
         </table>
         </div>
-        <button id="show-more" class="show-more" type="button" hidden>Show more</button>
+        <button id="show-more" class="pill-button show-more" type="button" hidden>Show more</button>
       </section>
     </main>
     <script type="module" src="/src/main.ts"></script>

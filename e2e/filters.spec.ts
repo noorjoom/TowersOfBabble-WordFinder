@@ -84,7 +84,8 @@ test('leaving a filter field keeps the loaded rows', async ({ page }) => {
 });
 
 test('"Show more" works by keyboard and moves focus to the first new row', async ({ page }) => {
-  await page.getByLabel('Rack letters').fill('ahvrstedmnoc');
+  // No rack, so rows have no buttons of their own between "Sort by" and "Show more".
+  await page.getByLabel('Pattern').fill('*ing');
   await expect(rows(page)).toHaveCount(BATCH);
   const more = page.getByRole('button', { name: 'Show more' });
   await page.getByLabel('Sort by').focus();

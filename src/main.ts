@@ -6,15 +6,15 @@ import { KIND_LABELS } from './format/describeUnit';
 import type { MatchMode } from './search/filters';
 import { lookupWord } from './search/lookup';
 import { PATTERN_HELP } from './search/pattern';
+import { parseRack } from './search/rack';
 import { availableStats, search, type SearchQuery, type SortBy } from './search/search';
 import { ACCENT_ORANGE, CURSED_COLOR, INK, KIND_COLORS, RESOURCE_COLORS, statColor } from './theme/palette';
-import {
-  byId, colorSquare, el, renderLookup, renderTiles, type DefinitionsState,
-} from './ui/render';
+import { debounce } from './ui/debounce';
+import { createRackPanel } from './ui/rackPanel';
+import { byId, colorSquare, el, renderLookup, type DefinitionsState, type UseWord } from './ui/render';
 import { createResultsView, type ResultsView } from './ui/resultsView';
 
 const DATA_BASE_URL = import.meta.env.BASE_URL;
-const INPUT_DEBOUNCE_MS = 150;
 /** FACTORY has no words in units.json, so it is not offered as a filter. */
 const FILTERABLE_KINDS = KINDS.filter((k) => k !== 'FACTORY');
 
@@ -67,10 +67,12 @@ function readQuery(): SearchQuery {
   };
 }
 
-function runSearch(dict: Dictionary, results: ResultsView): void {
+function runSearch(dict: Dictionary, results: ResultsView, useWord: UseWord): void {
   const error = byId('error');
   try {
-    results.show(search(dict, readQuery()));
+    const query = readQuery();
+    const hasRack = parseRack(query.rack ?? '') !== '';
+    results.show(search(dict, query), hasRack ? useWord : undefined);
     error.textContent = '';
   } catch (e) {
     results.clear();
@@ -84,23 +86,15 @@ function runLookup(dict: Dictionary): void {
   renderLookup(result, byId('lookup-result'), definitionsState);
 }
 
-function debounce(fn: () => void): () => void {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  return () => {
-    clearTimeout(timer);
-    timer = setTimeout(fn, INPUT_DEBOUNCE_MS);
-  };
-}
-
 function setUpControls(dict: Dictionary): void {
   byId('pattern-help').textContent = PATTERN_HELP;
   addChips(byId('kinds'), FILTERABLE_KINDS, (k) => KIND_LABELS[k as Kind], (k) => KIND_COLORS[k as Kind]);
   addChips(byId('resources'), RESOURCES, (r) => r, (r) => RESOURCE_COLORS[r as Resource]);
-  const rack = byId<HTMLInputElement>('rack');
-  rack.addEventListener('input', () => renderTiles(rack.value, byId('rack-tiles')));
   addChips(byId('stats'), availableStats(dict), (s) => s.replaceAll('_', ' '), statColor);
   const results = createResultsView(byId('results'), byId('count'), byId('show-more'));
-  const onSearchChange = debounce(() => runSearch(dict, results));
+  const refreshResults = (): void => runSearch(dict, results, rackPanel.useWord);
+  const rackPanel = createRackPanel(dict, refreshResults);
+  const onSearchChange = debounce(refreshResults);
   for (const id of ['rack', 'pattern', 'min-length', 'max-length', 'kinds', 'resources', 'stats', 'cursed-only', 'sort-by']) {
     // Not "change": it also fires when a text field loses focus, which would reset the loaded rows.
     byId(id).addEventListener('input', onSearchChange);
